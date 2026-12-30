@@ -97,8 +97,7 @@
     }
 
     async function loadFeedbacks() {
-      const data = await api('/api/feedbacks');
-      feedbacks = data.feedbacks || [];
+      feedbacks = await fetchPublicFeedbacks();
       renderFeed();
     }
 

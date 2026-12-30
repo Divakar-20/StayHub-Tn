@@ -62,7 +62,7 @@
 
     (async function () {
       await restoreSession();
-      const [propData, fbData] = await Promise.all([api('/api/properties'), api('/api/feedbacks')]);
+      const [propData, fbs] = await Promise.all([fetchPublicProperties(), fetchPublicFeedbacks()]);
       allPublicProperties = propData.properties || [];
       const stats = propData.stats || {};
       document.getElementById('stat-listings-count').innerText = stats.listings || allPublicProperties.length;
@@ -70,7 +70,6 @@
       document.getElementById('stat-users-count').innerText = `${(stats.users || 1450).toLocaleString('en-IN')}+`;
       renderFeatured();
 
-      const fbs = fbData.feedbacks || [];
       document.getElementById('home-reviews-grid').innerHTML = fbs.slice(0, 3).map(f => `
         <div class="review-card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">

@@ -151,7 +151,7 @@
 
     (async function () {
       await restoreSession();
-      const data = await api('/api/properties');
+      const data = await fetchPublicProperties();
       allPublicProperties = data.properties || [];
       if (new URLSearchParams(location.search).get('near') === '1') triggerNearMe();
       else applyListingFilters();

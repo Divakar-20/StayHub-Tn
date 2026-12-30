@@ -41,7 +41,7 @@
 
     (async function () {
       await restoreSession();
-      const data = await api('/api/properties');
+      const data = await fetchPublicProperties();
       allPublicProperties = data.properties || [];
       renderSaved();
     })();

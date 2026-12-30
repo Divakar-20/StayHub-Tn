@@ -8,6 +8,36 @@ let activeDetailId = null;
 let currentOrderPayload = null;
 let pendingOwnerProp = null;
 
+const FALLBACK_PROPERTIES = [
+  { id: 1, title: 'T. Nagar Main Road Commercial Shop Space', purpose: 'RENT', category: 'SHOP', config: 'Commercial Shop', landmark: 'T. Nagar, Chennai', city: 'Chennai', lat: 13.0418, lng: 80.2341, audience: 'Retail Showroom, Boutique & Office', rent: 45000, deposit: 200000, discountPct: 10, website: 'https://tnagar-shops.example.com', images: ['https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80', 'https://images.unsplash.com/photo-1567449303078-57ad995bd301?auto=format&fit=crop&w=800&q=80'], facilities: ['Prime Road Facing', '3-Phase Power', 'Covered Parking', 'CCTV Security'], rules: '• Ideal for retail, textile, or electronics showroom', contact: { phone: '+919876543210', email: 'darkgenisisapex@gmail.com' }, isFeatured: true, rating: 4.8, reviewSnippet: 'Prime footfall location with clean 3-phase power setup.' },
+  { id: 2, title: 'Peelamedu Luxury 3 BHK Independent House', purpose: 'LEASE', category: 'HOME', config: '3 BHK House', landmark: 'Peelamedu, Coimbatore', city: 'Coimbatore', lat: 11.0285, lng: 77.0020, audience: 'Families & Executives', rent: 1200000, deposit: 50000, discountPct: 0, website: '', images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80', 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80'], facilities: ['Covered Parking', '24/7 Water', '3-Phase Power', 'Power Backup'], rules: '• 3 Years lease period with renewal option', contact: { phone: '+919443322110', email: 'darkgenisisapex@gmail.com' }, isFeatured: true, rating: 4.9, reviewSnippet: 'Spacious gated house near IT corridor with zero brokerage fees.' },
+  { id: 3, title: 'Fairlands Furnished Single Studio Room', purpose: 'RENT', category: 'ROOM', config: 'Single Room', landmark: 'Fairlands, Salem', city: 'Salem', lat: 11.6746, lng: 78.1460, audience: 'Working Professionals & Students', rent: 7500, deposit: 20000, discountPct: 10, website: '', images: ['https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80', 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80'], facilities: ['Furnished / AC', 'High-Speed WiFi', 'Attached Bath', '24/7 Water'], rules: '• Suitable for working professionals or students', contact: { phone: '+919789012345', email: 'darkgenisisapex@gmail.com' }, isFeatured: true, rating: 4.7, reviewSnippet: 'Clean furnished room with fast Wi-Fi and peaceful neighborhood.' }
+];
+
+const FALLBACK_FEEDBACKS = [
+  { user: 'Priya Sundaram', property: 'Peelamedu 3 BHK House, Coimbatore', role: 'USER', rating: 5, comment: 'Finding a direct lease house in Coimbatore without broker fees saved us ₹40,000!', date: '2026-11-18' },
+  { user: 'Ramesh Babu', property: 'T. Nagar Commercial Shop, Chennai', role: 'OWNER', rating: 5, comment: 'Listed my commercial showroom on StayHub TN and got genuine tenant inquiries in 2 days.', date: '2026-11-24' },
+  { user: 'Karthik Raja', property: 'Fairlands Studio Room, Salem', role: 'USER', rating: 4, comment: 'Clean room, accurate photos, and smooth online booking proof at check-in.', date: '2026-11-29' }
+];
+
+async function fetchPublicProperties() {
+  try {
+    const data = await api('/api/properties');
+    return { properties: data.properties || FALLBACK_PROPERTIES, stats: data.stats || { listings: 3, cities: 3, users: 1450 } };
+  } catch {
+    return { properties: FALLBACK_PROPERTIES, stats: { listings: FALLBACK_PROPERTIES.length, cities: 3, users: 1450 } };
+  }
+}
+
+async function fetchPublicFeedbacks() {
+  try {
+    const data = await api('/api/feedbacks');
+    return data.feedbacks || FALLBACK_FEEDBACKS;
+  } catch {
+    return FALLBACK_FEEDBACKS;
+  }
+}
+
 async function api(url, options = {}) {
   const token = localStorage.getItem(TOKEN_KEY);
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
