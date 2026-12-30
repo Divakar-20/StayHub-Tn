@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings &amp; Proofs — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <h2>📄 My Bookings &amp; Escrow Proofs</h2>
+        <p>Official online booking receipts and escrow status for your reservations.</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="/listings">Browse Properties</a>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Booking ID</th><th>Property</th><th>Amount (₹)</th><th>Payment</th><th>Escrow Status</th><th>Date</th><th>Proof</th></tr>
+        </thead>
+        <tbody id="user-bookings-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <div id="modal-booking-proof" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head" style="background:linear-gradient(135deg,#1e1b4b,#312e81); color:#fff;">
+        <h3 style="font-size:1.05rem; font-weight:800;">📄 Official Online Booking Proof</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-booking-proof')">Close</button>
+      </div>
+      <div class="modal-body" id="proof-body" style="font-size:0.88rem; line-height:1.7;"></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-booking-proof')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('bookings');
+    let userBookingsCache = [];
+    function openBookingProofModal(idx) {
+      const b = userBookingsCache[idx];
+      if (!b) return;
+      document.getElementById('proof-body').innerHTML = `
+        <div style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:0.75rem; color:var(--primary); font-weight:700;">STAYHUB TN VERIFIED RESERVATION</div>
+          <div style="font-size:1.15rem; font-weight:800;">Booking ID: ${b.booking_code}</div>
+        </div>
+        <div><b>Property:</b> ${b.property_title}</div>
+        <div><b>Guest / Lessee:</b> ${b.guest_name} (${b.guest_phone || 'N/A'})</div>
+        <div><b>Email:</b> ${b.user_email}</div>
+        <div><b>Amount Paid:</b> ₹${Number(b.amount).toLocaleString('en-IN')} (₹0 Brokerage)</div>
+        <div><b>Payment Ref:</b> ${b.razorpay_payment_id || b.razorpay_order_id}</div>
+        <div><b>Escrow Status:</b> <span class="badge badge-warning">${b.escrow_status}</span></div>
+      `;
+      openModal('modal-booking-proof');
+    }
+
+    (async function () {
+      await restoreSession();
+      if (!currentSession) { window.location.href = '/login'; return; }
+      const data = await api('/api/bookings/mine');
+      userBookingsCache = data.bookings || [];
+      document.getElementById('user-bookings-tbody').innerHTML = userBookingsCache.length ? userBookingsCache.map((b, idx) => `
+        <tr>
+          <td><b>${b.booking_code}</b></td>
+          <td>${b.property_title}</td>
+          <td>₹${Number(b.amount).toLocaleString('en-IN')}</td>
+          <td><span class="badge badge-success">${b.payment_status}</span></td>
+          <td><span class="badge ${b.escrow_status === 'RELEASED_TO_OWNER' ? 'badge-success' : 'badge-warning'}">${b.escrow_status}</span></td>
+          <td>${(b.created_at || '').slice(0, 10)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openBookingProofModal(${idx})">View Proof</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" style="text-align:center; padding:24px;">No bookings yet.</td></tr>`;
+    })();
+  </script>
+</body>
+</html>

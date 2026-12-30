@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Admin Console — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="admin-bar">
+      <div>
+        <span class="badge badge-warning" style="margin-bottom:4px;">Product of Dark Genesis Apex (DGA Tech)</span>
+        <h2 style="font-size:1.35rem; font-weight:800;">StayHub TN Master Admin Console</h2>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <a class="btn btn-glass btn-sm" href="/listings">User View</a>
+        <a class="btn btn-glass btn-sm" href="/owner">Owner View</a>
+        <a class="btn btn-accent btn-sm" href="/admin">Admin Console</a>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Exit Admin</button>
+      </div>
+    </div>
+
+    <div class="admin-nav">
+      <button class="admin-tab-btn active" onclick="switchAdminTab('pending', this)">Pending Approvals</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('all', this)">All Listings &amp; Moderation</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('plans', this)">Listing Plans &amp; Payments</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('escrow', this)">Booking Payment Details &amp; Escrow</button>
+      <button class="admin-tab-btn" onclick="switchAdminTab('feedbacks', this)">User &amp; Owner Feedbacks</button>
+    </div>
+
+    <div id="admin-tab-pending" class="admin-tab-panel table-container">
+      <table>
+        <thead><tr><th>Property</th><th>Category &amp; Purpose</th><th>City / Landmark</th><th>Price (₹)</th><th>Owner</th><th>Actions</th></tr></thead>
+        <tbody id="admin-pending-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="admin-tab-all" class="admin-tab-panel table-container" style="display:none;">
+      <table>
+        <thead><tr><th>Property</th><th>Category</th><th>City / Landmark</th><th>Status</th><th>Visibility</th><th>Actions</th></tr></thead>
+        <tbody id="admin-all-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="admin-tab-plans" class="admin-tab-panel table-container" style="display:none;">
+      <table>
+        <thead><tr><th>Property</th><th>Listing Plan</th><th>Featured Boost</th><th>Total Fee (₹)</th><th>Owner Phone</th><th>Website</th></tr></thead>
+        <tbody id="admin-plans-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="admin-tab-escrow" class="admin-tab-panel table-container" style="display:none;">
+      <table>
+        <thead><tr><th>Booking ID</th><th>Property</th><th>Tenant / Lessee</th><th>Amount (₹)</th><th>Razorpay Order ID</th><th>Payment ID</th><th>Payment Status</th><th>Escrow Status</th><th>Action</th></tr></thead>
+        <tbody id="admin-escrow-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="admin-tab-feedbacks" class="admin-tab-panel" style="display:none;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+        <div class="table-container">
+          <div style="padding:12px 14px; font-weight:800; background:#f8fafc; border-bottom:1px solid var(--border);">👤 User / Tenant Feedbacks</div>
+          <table><thead><tr><th>User</th><th>Property</th><th>Rating</th><th>Comment</th></tr></thead><tbody id="admin-user-fb-tbody"></tbody></table>
+        </div>
+        <div class="table-container">
+          <div style="padding:12px 14px; font-weight:800; background:#fffbeb; border-bottom:1px solid var(--border);">🏠 Property Owner Feedbacks</div>
+          <table><thead><tr><th>Owner</th><th>Property</th><th>Rating</th><th>Comment</th></tr></thead><tbody id="admin-owner-fb-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <div id="modal-admin-hide-reason" class="modal-overlay">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head"><h3 style="font-size:1.05rem;">Hide / Suspend Listing</h3><button class="btn btn-outline btn-sm" onclick="closeModal('modal-admin-hide-reason')">Close</button></div>
+      <div class="modal-body"><div class="form-group"><label>Moderation Reason (sent to Owner Dashboard)</label><textarea id="adm-hide-reason-input" rows="3"></textarea></div></div>
+      <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-admin-hide-reason')">Cancel</button><button class="btn btn-danger" onclick="confirmAdminHide()">Hide Listing</button></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('admin');
+    let adminPropsCache = [], pendingHideId = null;
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`admin-tab-${tab}`).style.display = 'block';
+      btn.classList.add('active');
+    }
+
+    async function loadAdminOverview() {
+      const data = await api('/api/admin/overview');
+      const allProps = data.properties || [];
+      adminPropsCache = allProps;
+      const bookings = data.bookings || [];
+      const fbs = data.feedbacks || [];
+
+      const pending = allProps.filter(p => p.status === 'PENDING');
+      document.getElementById('admin-pending-tbody').innerHTML = pending.length ? pending.map(p => `
+        <tr>
+          <td><b>${p.title}</b></td><td>${p.category} · ${p.purpose}</td><td>${p.landmark}</td><td>₹${p.rent.toLocaleString('en-IN')}</td><td>${p.ownerId}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, adminPropsCache)">Preview</button>
+            <button class="btn btn-success btn-sm" onclick="adminSetStatus(${p.id}, 'APPROVED')">Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="adminSetStatus(${p.id}, 'REJECTED')">Reject</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" style="text-align:center; padding:24px;">No pending approvals.</td></tr>`;
+
+      document.getElementById('admin-all-tbody').innerHTML = allProps.map(p => `
+        <tr>
+          <td><b>${p.title}</b></td><td>${p.category} (${p.purpose})</td><td>${p.landmark}</td>
+          <td><span class="badge ${p.status === 'APPROVED' ? 'badge-success' : (p.status === 'PENDING' ? 'badge-warning' : 'badge-danger')}">${p.status}</span></td>
+          <td><span class="badge ${p.hiddenByAdmin ? 'badge-danger' : 'badge-success'}">${p.hiddenByAdmin ? 'HIDDEN' : 'VISIBLE'}</span></td>
+          <td>
+            ${p.hiddenByAdmin ? `<button class="btn btn-success btn-sm" onclick="adminUnhide(${p.id})">Restore</button>` : `<button class="btn btn-danger btn-sm" onclick="openAdminHideModal(${p.id})">Hide w/ Reason</button>`}
+            <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, adminPropsCache)">Spec</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-plans-tbody').innerHTML = allProps.map(p => {
+        const lp = p.listingPlan.price ?? 0, fp = p.featuredPlan.price ?? 0;
+        return `<tr><td><b>${p.title}</b></td><td>${p.listingPlan.duration || '1 Month'} (₹${lp})</td><td>${p.featuredPlan.duration || 'Standard'} (₹${fp})</td><td><b>₹${(lp + fp).toLocaleString('en-IN')}</b></td><td>${p.contact.phone}</td><td>${p.website ? `<a href="${p.website}" target="_blank">Visit</a>` : '—'}</td></tr>`;
+      }).join('');
+
+      document.getElementById('admin-escrow-tbody').innerHTML = bookings.map(b => `
+        <tr>
+          <td><b>${b.booking_code}</b></td><td>${b.property_title}</td><td>${b.user_email}</td><td>₹${Number(b.amount).toLocaleString('en-IN')}</td>
+          <td><code style="font-size:0.75rem;">${b.razorpay_order_id || '—'}</code></td><td><code style="font-size:0.75rem;">${b.razorpay_payment_id || '—'}</code></td>
+          <td><span class="badge badge-success">${b.payment_status}</span></td>
+          <td><span class="badge ${b.escrow_status === 'RELEASED_TO_OWNER' ? 'badge-success' : 'badge-warning'}">${b.escrow_status}</span></td>
+          <td>${b.escrow_status === 'HELD_IN_ESCROW' ? `<button class="btn btn-primary btn-sm" onclick="adminReleaseEscrow(${b.id})">Release Payout</button>` : 'Disbursed'}</td>
+        </tr>
+      `).join('');
+
+      const userFbs = fbs.filter(f => (f.role || 'USER') === 'USER');
+      const ownerFbs = fbs.filter(f => f.role === 'OWNER');
+      document.getElementById('admin-user-fb-tbody').innerHTML = userFbs.length ? userFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center; padding:16px;">No user feedbacks yet.</td></tr>';
+      document.getElementById('admin-owner-fb-tbody').innerHTML = ownerFbs.length ? ownerFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center; padding:16px;">No owner feedbacks yet.</td></tr>';
+    }
+
+    async function adminSetStatus(id, status) { await api(`/api/admin/properties/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadAdminOverview(); showAlert(`Listing marked as ${status}.`); }
+    function openAdminHideModal(id) { pendingHideId = id; document.getElementById('adm-hide-reason-input').value = ''; openModal('modal-admin-hide-reason'); }
+    async function confirmAdminHide() { const hideReason = document.getElementById('adm-hide-reason-input').value.trim() || 'Hidden by platform moderator.'; await api(`/api/admin/properties/${pendingHideId}/visibility`, { method: 'PATCH', body: JSON.stringify({ hiddenByAdmin: true, hideReason }) }); closeModal('modal-admin-hide-reason'); await loadAdminOverview(); }
+    async function adminUnhide(id) { await api(`/api/admin/properties/${id}/visibility`, { method: 'PATCH', body: JSON.stringify({ hiddenByAdmin: false, hideReason: '' }) }); await loadAdminOverview(); }
+    async function adminReleaseEscrow(id) { await api(`/api/admin/bookings/${id}/release`, { method: 'PATCH' }); await loadAdminOverview(); showAlert('Escrow payout released to property owner.'); }
+
+    (async function () {
+      await restoreSession();
+      if (!currentSession || currentSession.role !== 'ADMIN') { openModal('modal-admin-login'); return; }
+      await loadAdminOverview();
+    })();
+  </script>
+</body>
+</html>

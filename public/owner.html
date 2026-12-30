@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="owner-banner">
+      <div>
+        <h2 style="font-size:1.45rem; font-weight:800;">Owner Property Dashboard</h2>
+        <p style="font-size:0.86rem; color:#dbeafe;">Manage your House, Shop &amp; Room listings for Rent or Lease.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-accent" onclick="openOwnerAddModal()">+ Post New Property</button>
+        <button class="btn btn-glass btn-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div id="owner-notifications-area"></div>
+    <div class="notif-card" style="margin-bottom:16px;">
+      <b>📋 Property Owner Terms &amp; Launch Offer:</b> 1-Month Listing is <b>₹0 (Free Launch Offer)</b> &amp; 3-Month Listing is <b>₹9</b>. All new or edited listings enter Pending Review until verified by Dark Genesis Apex Admin. <a href="/terms#owner-terms" target="_blank" style="color:var(--primary); font-weight:600;">Read Full Owner Terms &amp; Conditions</a>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>Property &amp; Type</th><th>Purpose</th><th>Location</th><th>Rent / Lease (₹)</th><th>Plan &amp; Boost</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="owner-listings-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <div id="modal-owner-add-pg" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="owner-modal-title" style="font-size:1.1rem; font-weight:800;">Post House, Commercial Shop, or Room</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-owner-add-pg')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Property Title</label><input type="text" id="op-title" placeholder="e.g. T. Nagar Main Road Commercial Shop Space"></div>
+        <div class="form-group">
+          <label>Category</label>
+          <div class="room-category-grid" id="op-cat-cards">
+            <div class="select-card selected" onclick="selectOwnerCategory('HOME', this)">🏠 House / Villa</div>
+            <div class="select-card" onclick="selectOwnerCategory('SHOP', this)">🏪 Commercial Shop</div>
+            <div class="select-card" onclick="selectOwnerCategory('ROOM', this)">🛏️ Room</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Purpose</label><select id="op-purpose"><option value="RENT">Monthly Rent</option><option value="LEASE">Long-Term Lease</option></select></div>
+          <div class="form-group"><label>Configuration / Type</label><select id="op-config"><option value="1 BHK House">1 BHK House</option><option value="2 BHK House">2 BHK House</option><option value="3 BHK House">3 BHK House</option><option value="Commercial Shop">Commercial Shop</option><option value="Single Room">Single Room</option><option value="Shared Room">Shared Room</option><option value="Studio / 1 RK Room">Studio / 1 RK Room</option></select></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Tamil Nadu City / Landmark</label><input type="text" id="op-landmark" placeholder="e.g. Peelamedu, Coimbatore"></div>
+          <div class="form-group"><label>Ideal For</label><input type="text" id="op-audience" placeholder="e.g. Families, Retail Store, Students"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Rent / Lease Amount (₹)</label><input type="number" id="op-rent" placeholder="e.g. 18000"></div>
+          <div class="form-group"><label>Security Deposit (₹)</label><input type="number" id="op-deposit" placeholder="e.g. 75000"></div>
+        </div>
+        <div class="form-group">
+          <label>Upload Property Photos (up to 3)</label>
+          <input type="file" id="op-files" accept="image/*" multiple onchange="handleOwnerImageUpload(event)">
+          <div id="op-thumb-grid" class="upload-thumb-grid"></div>
+        </div>
+        <div class="form-group">
+          <label>Facilities &amp; Features</label>
+          <div class="attribute-checks">
+            <label><input type="checkbox" class="op-fac" value="Prime Road Facing"> Road Facing</label>
+            <label><input type="checkbox" class="op-fac" value="3-Phase Power"> 3-Phase Power</label>
+            <label><input type="checkbox" class="op-fac" value="Covered Parking"> Parking</label>
+            <label><input type="checkbox" class="op-fac" value="CCTV Security"> CCTV</label>
+            <label><input type="checkbox" class="op-fac" value="24/7 Water"> 24/7 Water</label>
+            <label><input type="checkbox" class="op-fac" value="High-Speed WiFi"> High-Speed WiFi</label>
+            <label><input type="checkbox" class="op-fac" value="Furnished / AC"> Furnished / AC</label>
+            <label><input type="checkbox" class="op-fac" value="Attached Bath"> Attached Bath</label>
+            <label><input type="checkbox" class="op-fac" value="Power Backup"> Power Backup</label>
+          </div>
+        </div>
+        <div class="form-group"><label>Rules &amp; Lease Guidelines</label><textarea id="op-rules" rows="2"></textarea></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Phone (WhatsApp)</label><input type="text" id="op-phone" placeholder="+91 9876543210"></div>
+          <div class="form-group"><label>Owner Email</label><input type="email" id="op-email"></div>
+          <div class="form-group"><label>Website (Optional)</label><input type="url" id="op-website" placeholder="https://..."></div>
+        </div>
+        <div class="form-group" id="op-plan-section">
+          <label>Listing Plan (Launch Offer)</label>
+          <div class="plan-grid" id="op-listing-plans">
+            <div class="select-card selected" onclick="selectListingPlan('1 Month Plan', 0, this)">1 Month (Launch Offer)<br><b style="color:var(--success);">₹0 FREE</b></div>
+            <div class="select-card" onclick="selectListingPlan('3 Months Plan', 9, this)">3 Months (Launch Offer)<br><b style="color:var(--primary);">₹9</b></div>
+            <div class="select-card" onclick="selectListingPlan('6 Months Plan', 29, this)">6 Months<br><b style="color:var(--primary);">₹29</b></div>
+            <div class="select-card" onclick="selectListingPlan('1 Year Plan', 59, this)">1 Year<br><b style="color:var(--primary);">₹59</b></div>
+          </div>
+        </div>
+        <div class="form-group" id="op-feat-section">
+          <label>Optional Featured Boost (Reduced Launch Pricing)</label>
+          <div class="plan-grid" id="op-featured-plans">
+            <div class="select-card selected-feat" onclick="selectFeaturedPlan('Standard', 0, this)">Standard<br><b style="color:var(--accent-dark);">₹0 Extra</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('1 Week Featured', 19, this)">1 Week Boost<br><b style="color:var(--accent-dark);">₹19</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('1 Month Featured', 49, this)">1 Month Boost<br><b style="color:var(--accent-dark);">₹49</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('3 Months Featured', 99, this)">3 Months Boost<br><b style="color:var(--accent-dark);">₹99</b></div>
+          </div>
+        </div>
+        <div id="op-payment-summary" style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:12px; font-size:0.83rem; margin-bottom:12px;">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">💳 Listing Payment Summary</div>
+          <div id="op-pay-breakdown">1 Month Plan (₹0) + Standard (₹0) = <b>Total Payable: ₹0</b></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); cursor:pointer;">
+          <input type="checkbox" id="op-terms-check" checked>
+          <span>I accept the <a href="/terms#owner-terms" target="_blank" style="color:var(--primary);">Property Owner Terms &amp; Conditions</a>.</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-owner-add-pg')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitOwnerProperty()">Submit for Verification</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('owner');
+    let ownerPropertiesCache = [], editingOwnerId = null, uploadedImages = [], selectedOwnerCat = 'HOME';
+    window.selectedListingPlan = { duration: '1 Month Plan', price: 0 };
+    window.selectedFeaturedPlan = { duration: 'Standard', price: 0 };
+
+    function updateOwnerPaymentSummary() {
+      const total = Number(window.selectedListingPlan.price || 0) + Number(window.selectedFeaturedPlan.price || 0);
+      document.getElementById('op-pay-breakdown').innerHTML = `${window.selectedListingPlan.duration} (₹${window.selectedListingPlan.price}) + ${window.selectedFeaturedPlan.duration} (₹${window.selectedFeaturedPlan.price}) = <b>Total Payable: ₹${total}</b>`;
+    }
+    function selectOwnerCategory(cat, el) { selectedOwnerCat = cat; document.querySelectorAll('#op-cat-cards .select-card').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); }
+    function selectListingPlan(dur, price, el) { window.selectedListingPlan = { duration: dur, price }; document.querySelectorAll('#op-listing-plans .select-card').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); updateOwnerPaymentSummary(); }
+    function selectFeaturedPlan(dur, price, el) { window.selectedFeaturedPlan = { duration: dur, price }; document.querySelectorAll('#op-featured-plans .select-card').forEach(c => c.classList.remove('selected-feat')); el.classList.add('selected-feat'); updateOwnerPaymentSummary(); }
+
+    function handleOwnerImageUpload(ev) {
+      uploadedImages = [];
+      const grid = document.getElementById('op-thumb-grid'); grid.innerHTML = '';
+      Array.from(ev.target.files).slice(0, 3).forEach(file => {
+        const r = new FileReader();
+        r.onload = e => { uploadedImages.push(e.target.result); const img = document.createElement('img'); img.src = e.target.result; grid.appendChild(img); };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function openOwnerAddModal() {
+      editingOwnerId = null; uploadedImages = [];
+      document.getElementById('owner-modal-title').innerText = 'Post House, Commercial Shop, or Room';
+      document.getElementById('op-thumb-grid').innerHTML = '';
+      document.getElementById('op-title').value = '';
+      document.getElementById('op-email').value = currentSession.email;
+      document.getElementById('op-plan-section').style.display = 'block';
+      document.getElementById('op-feat-section').style.display = 'block';
+      document.getElementById('op-payment-summary').style.display = 'block';
+      updateOwnerPaymentSummary();
+      openModal('modal-owner-add-pg');
+    }
+
+    function openOwnerEditModal(id) {
+      const p = ownerPropertiesCache.find(x => x.id === id);
+      if (!p) return;
+      editingOwnerId = id; uploadedImages = [];
+      document.getElementById('owner-modal-title').innerText = 'Edit Listing (Free Update — Enters Pending Review)';
+      document.getElementById('op-title').value = p.title;
+      document.getElementById('op-purpose').value = p.purpose;
+      document.getElementById('op-config').value = p.config;
+      document.getElementById('op-landmark').value = p.landmark;
+      document.getElementById('op-audience').value = p.audience;
+      document.getElementById('op-rent').value = p.rent;
+      document.getElementById('op-deposit').value = p.deposit;
+      document.getElementById('op-rules').value = p.rules;
+      document.getElementById('op-phone').value = p.contact.phone;
+      document.getElementById('op-email').value = p.contact.email;
+      document.getElementById('op-website').value = p.website || '';
+      document.getElementById('op-plan-section').style.display = 'none';
+      document.getElementById('op-feat-section').style.display = 'none';
+      document.getElementById('op-payment-summary').style.display = 'none';
+      openModal('modal-owner-add-pg');
+    }
+
+    async function submitOwnerProperty() {
+      if (!document.getElementById('op-terms-check').checked) { showAlert('Please accept the Property Owner Terms & Conditions.'); return; }
+      const title = document.getElementById('op-title').value.trim();
+      const rent = parseFloat(document.getElementById('op-rent').value);
+      const phone = document.getElementById('op-phone').value.trim();
+      const landmark = document.getElementById('op-landmark').value.trim() || 'Chennai, Tamil Nadu';
+      if (!title || !rent || !phone) { showAlert('Please enter Property Title, Rent/Lease Amount, and Contact Phone.'); return; }
+
+      const facs = Array.from(document.querySelectorAll('.op-fac:checked')).map(c => c.value);
+      const payload = {
+        title, purpose: document.getElementById('op-purpose').value, category: selectedOwnerCat,
+        config: document.getElementById('op-config').value, landmark,
+        audience: document.getElementById('op-audience').value || 'Families, Professionals & Businesses',
+        rent, deposit: parseFloat(document.getElementById('op-deposit').value) || 0,
+        website: document.getElementById('op-website').value, images: uploadedImages, facilities: facs,
+        rules: document.getElementById('op-rules').value,
+        contact: { phone, email: document.getElementById('op-email').value || currentSession.email },
+        listingPlan: { ...window.selectedListingPlan }, featuredPlan: { ...window.selectedFeaturedPlan }
+      };
+      if (editingOwnerId) {
+        await api(`/api/properties/${editingOwnerId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        closeModal('modal-owner-add-pg');
+        await loadOwnerListings();
+        showAlert('Listing updated and moved to Pending Review.', 'Updated');
+        return;
+      }
+      pendingOwnerProp = payload;
+      initiatePayment('OWNER_LISTING');
+    }
+
+    async function deleteOwnerProperty(id) {
+      await api(`/api/properties/${id}`, { method: 'DELETE' });
+      await loadOwnerListings();
+    }
+
+    async function loadOwnerListings() {
+      const data = await api('/api/owner/properties');
+      const mine = data.properties || [];
+      ownerPropertiesCache = mine;
+      document.getElementById('owner-notifications-area').innerHTML = mine.filter(p => p.hiddenByAdmin && p.hideReason).map(p => `<div class="notif-card warning">⚠️ <b>Moderation Notice for "${p.title}":</b> ${p.hideReason}</div>`).join('');
+      const tbody = document.getElementById('owner-listings-tbody');
+      tbody.innerHTML = mine.length ? mine.map(p => `
+        <tr>
+          <td><b>${p.title}</b><br><small style="color:var(--muted);">${p.category} · ${p.config}</small></td>
+          <td><span class="badge badge-info">${p.purpose}</span></td>
+          <td>${p.landmark}</td>
+          <td>₹${p.rent.toLocaleString('en-IN')}<br><small style="color:var(--muted);">Dep: ₹${p.deposit.toLocaleString('en-IN')}</small></td>
+          <td><b>${p.listingPlan.duration || '1 Month'}</b><br><small style="color:var(--accent-dark);">${p.featuredPlan.duration || 'Standard'}</small></td>
+          <td><span class="badge ${p.hiddenByAdmin ? 'badge-danger' : (p.status === 'APPROVED' ? 'badge-success' : 'badge-warning')}">${p.hiddenByAdmin ? 'HIDDEN' : p.status}</span></td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, ownerPropertiesCache)">Preview</button>
+            <button class="btn btn-outline btn-sm" onclick="openOwnerEditModal(${p.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteOwnerProperty(${p.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" style="text-align:center; padding:28px;">No properties listed yet. Click "+ Post New Property" above.</td></tr>`;
+    }
+
+    window.onOwnerUpdated = loadOwnerListings;
+    (async function () {
+      await restoreSession();
+      if (!currentSession || (currentSession.role !== 'OWNER' && currentSession.role !== 'ADMIN')) { window.location.href = '/owner-login'; return; }
+      await loadOwnerListings();
+    })();
+  </script>
+</body>
+</html>

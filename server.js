@@ -420,12 +420,24 @@ app.patch('/api/admin/bookings/:id/release', requireAuth(['ADMIN']), async (req,
   }
 });
 
-app.get('/terms', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
-});
+const pageRoutes = {
+  '/': 'index.html',
+  '/listings': 'listings.html',
+  '/saved': 'saved.html',
+  '/bookings': 'bookings.html',
+  '/feedback': 'feedback.html',
+  '/login': 'login.html',
+  '/owner-login': 'owner-login.html',
+  '/owner': 'owner.html',
+  '/admin': 'admin.html',
+  '/terms': 'terms.html',
+  '/privacy': 'privacy.html'
+};
 
-app.get('/privacy', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+Object.entries(pageRoutes).forEach(([routePath, fileName]) => {
+  app.get(routePath, (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', fileName));
+  });
 });
 
 app.get('*', (req, res) => {

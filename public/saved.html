@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Properties — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <h2>❤️ Saved Favourite Properties</h2>
+        <p>Your shortlisted houses, commercial shops, and rooms.</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="/listings">Browse More</a>
+    </div>
+    <div id="user-saved-grid" class="cards-grid"></div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('saved');
+    function renderSaved() {
+      const grid = document.getElementById('user-saved-grid');
+      const savedProps = allPublicProperties.filter(p => savedIds.includes(p.id));
+      grid.innerHTML = '';
+      if (savedProps.length === 0) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1; text-align:center; border-style:dashed; padding:40px;"><h3>No saved properties yet</h3><p style="color:var(--muted); margin:8px 0 14px;">Tap the heart icon on any house, shop, or room to compare it later.</p><a class="btn btn-primary btn-sm" href="/listings">Browse Properties</a></div>`;
+        return;
+      }
+      savedProps.forEach(p => grid.appendChild(buildPropertyCard(p)));
+    }
+    window.onSavedUpdated = renderSaved;
+
+    (async function () {
+      await restoreSession();
+      const data = await api('/api/properties');
+      allPublicProperties = data.properties || [];
+      renderSaved();
+    })();
+  </script>
+</body>
+</html>

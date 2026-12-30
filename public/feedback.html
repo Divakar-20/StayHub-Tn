@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback &amp; Reviews — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="feedback-hero-banner">
+      <div>
+        <span class="badge badge-warning" style="margin-bottom:8px;">Verified Community</span>
+        <h1 style="font-size:1.7rem; font-weight:800;">StayHub TN Tenant &amp; Owner Reviews</h1>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Share your genuine experience renting or leasing a house, shop, or room.</p>
+      </div>
+      <div class="feedback-score-card">
+        <div style="font-size:2rem; font-weight:800; color:#fcd34d;" id="fb-avg-score">4.8</div>
+        <div style="color:#fcd34d; font-size:0.95rem;">★★★★★</div>
+        <div style="font-size:0.76rem; color:#e2e8f0; margin-top:2px;">Verified Community Score</div>
+      </div>
+    </div>
+
+    <div class="feedback-page-grid">
+      <div class="panel-card" style="position: sticky; top: 90px;">
+        <h3 style="font-size:1.1rem; margin-bottom:14px;">Share Your Experience</h3>
+        <div class="form-group"><label>Your Full Name</label><input type="text" id="fb-name" placeholder="e.g. Ananth Krishnan"></div>
+        <div class="form-group">
+          <label>Your Role</label>
+          <select id="fb-role"><option value="USER">Tenant / Lessee (User)</option><option value="OWNER">Property Owner</option></select>
+        </div>
+        <div class="form-group"><label>Property / Locality</label><input type="text" id="fb-property" placeholder="e.g. T. Nagar Shop / Peelamedu House"></div>
+        <div class="form-group">
+          <label>Overall Rating (Select 1 to 5)</label>
+          <div class="star-pills" id="fb-star-pills">
+            <button type="button" class="star-pill-btn" onclick="selectFbRating(1, this)">1 ★</button>
+            <button type="button" class="star-pill-btn" onclick="selectFbRating(2, this)">2 ★</button>
+            <button type="button" class="star-pill-btn" onclick="selectFbRating(3, this)">3 ★</button>
+            <button type="button" class="star-pill-btn" onclick="selectFbRating(4, this)">4 ★</button>
+            <button type="button" class="star-pill-btn active" onclick="selectFbRating(5, this)">5 ★</button>
+          </div>
+        </div>
+        <div class="form-group"><label>Your Review Message</label><textarea id="fb-message" rows="3"></textarea></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-bottom:14px; cursor:pointer;">
+          <input type="checkbox" id="fb-confirm"> I confirm this review reflects my genuine experience.
+        </label>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitFeedback()">Post Review</button>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 style="font-size:1.1rem;">Community Experiences (<span id="fb-total-count">0</span>)</h3>
+          <div class="star-pills" id="fb-filter-chips">
+            <button class="star-pill-btn active" onclick="filterFeedbacks('ALL', this)">All</button>
+            <button class="star-pill-btn" onclick="filterFeedbacks(5, this)">5 ★</button>
+            <button class="star-pill-btn" onclick="filterFeedbacks(4, this)">4 ★</button>
+            <button class="star-pill-btn" onclick="filterFeedbacks(3, this)">3 ★</button>
+          </div>
+        </div>
+        <div id="fb-feed-list"></div>
+      </div>
+    </div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('feedback');
+    let feedbacks = [], selectedFbRating = 5, activeFbFilter = 'ALL';
+    function selectFbRating(r, btn) { selectedFbRating = r; document.querySelectorAll('#fb-star-pills .star-pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    function filterFeedbacks(f, btn) { activeFbFilter = f; document.querySelectorAll('#fb-filter-chips .star-pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderFeed(); }
+
+    function renderFeed() {
+      const avg = feedbacks.length ? (feedbacks.reduce((s, f) => s + f.rating, 0) / feedbacks.length).toFixed(1) : '5.0';
+      document.getElementById('fb-avg-score').innerText = avg;
+      document.getElementById('fb-total-count').innerText = feedbacks.length;
+      const list = activeFbFilter === 'ALL' ? feedbacks : feedbacks.filter(f => f.rating === activeFbFilter);
+      document.getElementById('fb-feed-list').innerHTML = list.map(f => `
+        <div class="exp-card">
+          <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
+            <div class="avatar-circle">${f.user.charAt(0).toUpperCase()}</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <b>${f.user}</b><span class="badge badge-success">${f.role === 'OWNER' ? 'Verified Owner' : 'Verified Resident'}</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted);">${f.property} · ${f.date}</div>
+            </div>
+          </div>
+          <div style="color:var(--accent); font-weight:700; font-size:0.86rem; margin-bottom:4px;">${'★'.repeat(f.rating)} (${f.rating}.0)</div>
+          <p style="font-size:0.88rem;">${f.comment}</p>
+        </div>
+      `).join('');
+    }
+
+    async function loadFeedbacks() {
+      const data = await api('/api/feedbacks');
+      feedbacks = data.feedbacks || [];
+      renderFeed();
+    }
+
+    async function submitFeedback() {
+      const name = document.getElementById('fb-name').value.trim();
+      const role = document.getElementById('fb-role').value;
+      const prop = document.getElementById('fb-property').value.trim() || 'StayHub TN Property';
+      const msg = document.getElementById('fb-message').value.trim();
+      if (!name || !msg || !document.getElementById('fb-confirm').checked) {
+        showAlert('Please enter your name, review message, and confirm your genuine experience.'); return;
+      }
+      await api('/api/feedbacks', { method: 'POST', body: JSON.stringify({ user: name, property: prop, role, rating: selectedFbRating, comment: msg }) });
+      document.getElementById('fb-message').value = '';
+      await loadFeedbacks();
+      showAlert('Thank you! Your verified review has been saved.', 'Review Posted');
+    }
+
+    (async function () { await restoreSession(); await loadFeedbacks(); })();
+  </script>
+</body>
+</html>

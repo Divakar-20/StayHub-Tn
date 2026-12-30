@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Listings — StayHub TN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <header id="app-header"></header>
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <h2>Explore Houses, Shops &amp; Rooms</h2>
+        <p>Filter by category, rent or lease purpose, Tamil Nadu city, and budget.</p>
+      </div>
+    </div>
+
+    <div class="listing-filter-bar">
+      <div class="filter-grid">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Category</label>
+          <select id="listing-filter-category" onchange="applyListingFilters()">
+            <option value="ALL">All (House, Shop &amp; Room)</option>
+            <option value="HOME">House / Villa</option>
+            <option value="SHOP">Commercial Shop</option>
+            <option value="ROOM">Room (Single / Shared)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Purpose</label>
+          <select id="listing-filter-purpose" onchange="applyListingFilters()">
+            <option value="ALL">All (Rent &amp; Lease)</option>
+            <option value="RENT">Monthly Rent</option>
+            <option value="LEASE">Long-Term Lease</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Location / City</label>
+          <div class="input-with-btn">
+            <input type="text" id="listing-filter-location" list="tn-cities-list" placeholder="e.g. Chennai, Coimbatore..." oninput="applyListingFilters()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="triggerNearMe()">Near Me</button>
+          </div>
+          <datalist id="tn-cities-list">
+            <option value="Near Me"><option value="Chennai"><option value="Coimbatore"><option value="Madurai">
+            <option value="Tiruchirappalli"><option value="Salem"><option value="Ooty"><option value="Tirunelveli">
+          </datalist>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Sort by</label>
+          <select id="listing-filter-sort" onchange="applyListingFilters()">
+            <option value="featured">Featured first</option>
+            <option value="distance">Closest first (Near Me)</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="rating">Best rating</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-footer">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <label style="font-size:0.82rem; font-weight:600;">Max Budget (₹):</label>
+          <input type="number" id="listing-filter-max" placeholder="Any" style="width:130px; padding:6px 10px;" oninput="applyListingFilters()">
+          <span class="filter-summary" id="listing-filter-summary">Showing all properties</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="clearListingFilters()">Clear</button>
+          <button class="btn btn-primary btn-sm" onclick="applyListingFilters()">Apply filters</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="user-catalog-grid" class="cards-grid"></div>
+  </main>
+  <footer id="app-footer"></footer>
+
+  <script src="/app.js"></script>
+  <script>
+    injectLayout('listings');
+    let userLocation = null;
+
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function triggerNearMe() {
+      const activate = (lat, lng) => {
+        userLocation = { lat, lng };
+        document.getElementById('listing-filter-location').value = 'Near Me';
+        document.getElementById('listing-filter-sort').value = 'distance';
+        applyListingFilters();
+      };
+      if (!navigator.geolocation) { activate(13.0827, 80.2707); return; }
+      navigator.geolocation.getCurrentPosition(pos => activate(pos.coords.latitude, pos.coords.longitude), () => activate(13.0827, 80.2707));
+    }
+
+    function applyListingFilters() {
+      const cat = document.getElementById('listing-filter-category').value;
+      const purp = document.getElementById('listing-filter-purpose').value;
+      const locText = document.getElementById('listing-filter-location').value.trim().toLowerCase();
+      const sortBy = document.getElementById('listing-filter-sort').value;
+      const maxPrice = parseFloat(document.getElementById('listing-filter-max').value) || Infinity;
+
+      let list = [...allPublicProperties];
+      if (cat !== 'ALL') list = list.filter(p => p.category === cat);
+      if (purp !== 'ALL') list = list.filter(p => p.purpose === purp);
+      if (maxPrice < Infinity) list = list.filter(p => p.rent <= maxPrice);
+
+      if (locText && locText !== 'near me') {
+        list = list.filter(p => p.landmark.toLowerCase().includes(locText) || p.city.toLowerCase().includes(locText));
+      } else if (locText === 'near me' && userLocation) {
+        list = list.map(p => ({ ...p, _dist: calcDistanceKm(userLocation.lat, userLocation.lng, p.lat || 13.08, p.lng || 80.27) })).filter(p => p._dist <= 25);
+      }
+
+      if (sortBy === 'featured') list.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+      if (sortBy === 'price-asc') list.sort((a, b) => a.rent - b.rent);
+      if (sortBy === 'price-desc') list.sort((a, b) => b.rent - a.rent);
+      if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+      if (sortBy === 'distance' && userLocation) {
+        list.sort((a, b) => calcDistanceKm(userLocation.lat, userLocation.lng, a.lat || 13.08, a.lng || 80.27) - calcDistanceKm(userLocation.lat, userLocation.lng, b.lat || 13.08, b.lng || 80.27));
+      }
+
+      const minRent = list.length ? Math.min(...list.map(p => p.rent)) : 0;
+      document.getElementById('listing-filter-summary').innerText = `Showing ${list.length} properties${minRent ? ` · Min price: ₹${minRent.toLocaleString('en-IN')}` : ''}`;
+
+      const grid = document.getElementById('user-catalog-grid');
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1; text-align:center; padding:36px;"><h3>No matching properties found</h3><p style="color:var(--muted); margin:8px 0 14px;">Try clearing filters to see all houses, shops &amp; rooms.</p><button class="btn btn-primary btn-sm" onclick="clearListingFilters()">Show All Properties</button></div>`;
+        return;
+      }
+      list.forEach(p => grid.appendChild(buildPropertyCard(p)));
+    }
+
+    function clearListingFilters() {
+      document.getElementById('listing-filter-category').value = 'ALL';
+      document.getElementById('listing-filter-purpose').value = 'ALL';
+      document.getElementById('listing-filter-location').value = '';
+      document.getElementById('listing-filter-max').value = '';
+      document.getElementById('listing-filter-sort').value = 'featured';
+      applyListingFilters();
+    }
+
+    window.onSavedUpdated = applyListingFilters;
+
+    (async function () {
+      await restoreSession();
+      const data = await api('/api/properties');
+      allPublicProperties = data.properties || [];
+      if (new URLSearchParams(location.search).get('near') === '1') triggerNearMe();
+      else applyListingFilters();
+    })();
+  </script>
+</body>
+</html>
