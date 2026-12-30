@@ -1,5 +1,4 @@
 const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
 const { createClient } = require('@supabase/supabase-js');
 
@@ -8,7 +7,11 @@ const SUPABASE_SECRET_KEY = (process.env.SUPABASE_SECRET_KEY || '').trim();
 const useSupabase = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY && !SUPABASE_SECRET_KEY.includes('•'));
 
 const supabase = useSupabase ? createClient(SUPABASE_URL, SUPABASE_SECRET_KEY) : null;
-const sqlite = !useSupabase ? new DatabaseSync(path.join(__dirname, 'stayhub.db')) : null;
+let sqlite = null;
+if (!useSupabase) {
+  const { DatabaseSync } = require('node:sqlite');
+  sqlite = new DatabaseSync(path.join(__dirname, 'stayhub.db'));
+}
 
 function formatProperty(row) {
   if (!row) return null;

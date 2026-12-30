@@ -22,6 +22,18 @@ app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+let dbInitPromise = null;
+app.use(async (req, res, next) => {
+  try {
+    if (!dbInitPromise) dbInitPromise = db.initDb();
+    await dbInitPromise;
+    next();
+  } catch (err) {
+    dbInitPromise = null;
+    res.status(500).json({ error: `Database initialization failed: ${err.message}` });
+  }
+});
+
 function requireAuth(roles = []) {
   return (req, res, next) => {
     const authHeader = req.headers.authorization || '';
@@ -420,15 +432,19 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-db.initDb()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`StayHub TN server running at http://localhost:${PORT}`);
-      console.log(`Database mode: ${db.isSupabase ? 'Supabase (PostgreSQL)' : 'Local SQLite (set SUPABASE_SECRET_KEY in .env for Supabase)'}`);
-      console.log(`Payment gateway mode: ${isRazorpayLive ? 'Razorpay Live/Test' : 'Demo Secure Checkout'}`);
+if (require.main === module) {
+  db.initDb()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`StayHub TN server running at http://localhost:${PORT}`);
+        console.log(`Database mode: ${db.isSupabase ? 'Supabase (PostgreSQL)' : 'Local SQLite (set SUPABASE_SECRET_KEY in .env for Supabase)'}`);
+        console.log(`Payment gateway mode: ${isRazorpayLive ? 'Razorpay Live/Test' : 'Demo Secure Checkout'}`);
+      });
+    })
+    .catch(err => {
+      console.error('Database initialization failed:', err.message);
+      process.exit(1);
     });
-  })
-  .catch(err => {
-    console.error('Database initialization failed:', err.message);
-    process.exit(1);
-  });
+}
+
+module.exports = app;
