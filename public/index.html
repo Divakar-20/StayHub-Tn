@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayHub TN — Rent & Lease Houses, Shops & Rooms in Tamil Nadu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --accent: #d97706;
+      --accent-dark: #b45309;
+      --accent-light: #fffbeb;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+      --shadow-lg: 0 12px 28px -6px rgb(15 23 42 / 0.14);
+      --modal-z-index: 9000;
+      --acknowledge-z-index: 12000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= BUTTONS & BADGES ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.825rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-success { background: #ecfdf5; color: var(--success); border-color: #a7f3d0; }
+    .btn-success:hover { background: #d1fae5; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge-featured {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      border-color: #92400e;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+    }
+    .badge-info { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+    .badge-success { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .badge-danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge-warning { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .badge-muted { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    /* ================= HEADER ================= */
+    #app-header {
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .brand-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #312e81);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+    .brand-wordmark {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .brand-sub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border: 1px solid #fcd34d;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    #user-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+    }
+    .nav-tab {
+      position: relative;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 14px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--primary); }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 8px;
+      right: 8px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #header-user-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--primary-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    /* ================= MAIN CONTAINER ================= */
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* ================= HERO BANNER ================= */
+    .hero-banner {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border-radius: 16px;
+      padding: 36px 28px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fde68a;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero-banner h1 {
+      font-size: 2.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero-banner p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      margin-bottom: 22px;
+      max-width: 560px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .hero-stat-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .hero-stat-icon { font-size: 1.25rem; color: #fcd34d; margin-bottom: 4px; }
+    .hero-stat-val { font-size: 1.45rem; font-weight: 800; color: #fff; }
+    .hero-stat-lbl { font-size: 0.75rem; color: #cbd5e1; font-weight: 600; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .section-head p { font-size: 0.88rem; color: var(--muted); }
+
+    /* ================= FILTER BAR ================= */
+    .listing-filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+    .filter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-summary { font-size: 0.84rem; color: var(--muted); font-weight: 500; }
+
+    /* ================= FORMS & INPUTS ================= */
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    input:not([type="checkbox"]), select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:not([type="checkbox"]):focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .input-with-btn { display: flex; gap: 6px; }
+    .input-with-btn input { flex: 1; }
+
+    /* ================= CARDS & GRID ================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(295px, 100%), 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card-featured {
+      border: 2.5px solid #d97706;
+      box-shadow: 0 6px 20px -4px rgba(217, 119, 6, 0.22);
+    }
+    .card-top-header {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: #fff;
+      padding: 12px 14px;
+    }
+    .card-featured .card-top-header {
+      background: linear-gradient(135deg, #92400e, #b45309);
+    }
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .card-top-header h3 { font-size: 0.98rem; font-weight: 700; line-height: 1.3; color: #fff; }
+    .card-loc { font-size: 0.78rem; color: #e2e8f0; display: flex; align-items: center; gap: 4px; }
+
+    .card-img-wrap {
+      position: relative;
+      height: 158px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .card-carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .card-carousel-track::-webkit-scrollbar { display: none; }
+    .card-carousel-track img {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      scroll-snap-align: start;
+    }
+    .card-discount-ribbon {
+      position: absolute;
+      top: 12px;
+      left: -28px;
+      background: #059669;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 32px;
+      transform: rotate(-35deg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      letter-spacing: 0.03em;
+    }
+    .card-img-counter {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .card-like-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: #64748b;
+      transition: transform 0.15s;
+    }
+    .card-like-btn:hover { transform: scale(1.08); }
+    .card-like-btn.saved { color: #dc2626; }
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+    .gallery-nav.prev { left: 8px; }
+    .gallery-nav.next { right: 8px; }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-badges-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .card-audience { font-size: 0.78rem; font-weight: 600; color: #0f766e; }
+    .card-spec-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .card-spec-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .card-stars { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .card-review {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-featured .card-review { background: var(--accent-light); border-left-color: var(--accent); }
+    .card-price {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .price-now { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .price-old { font-size: 0.82rem; color: #94a3b8; text-decoration: line-through; }
+    .price-unit { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* ================= REVIEWS & FEEDBACK ================= */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .feedback-hero-banner {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .feedback-score-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 16px 22px;
+      text-align: center;
+      min-width: 180px;
+    }
+    .feedback-page-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .star-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .star-pill-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .star-pill-btn.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .exp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ================= SPLIT-SCREEN AUTH ================= */
+    .split-auth {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-showcase {
+      background: linear-gradient(145deg, #172554 0%, #312e81 48%, #0f766e 100%);
+      color: #fff;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-showcase::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      top: -60px;
+      right: -60px;
+    }
+    .auth-showcase::after {
+      content: '';
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(252, 211, 77, 0.12);
+      bottom: -40px;
+      left: -40px;
+    }
+    .auth-kicker {
+      color: #fcd34d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .auth-panel { padding: 36px 32px; display: flex; flex-direction: column; justify-content: center; }
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .seg-btn {
+      padding: 8px;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: 14px 0;
+    }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ================= OWNER & ADMIN DASHBOARDS ================= */
+    .owner-banner {
+      background: linear-gradient(135deg, #172554, #1e3a8a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .notif-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .notif-card.warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: var(--accent);
+      color: #92400e;
+    }
+    .admin-bar {
+      background: #0f172a;
+      color: #fff;
+      border-bottom: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .admin-nav {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .admin-tab-btn {
+      padding: 10px 16px;
+      border: none;
+      background: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .admin-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; white-space: nowrap; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: 700; color: var(--text); }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: var(--modal-z-index);
+    }
+    .modal-overlay.open { display: flex; }
+    #modal-booking { z-index: 9200; }
+    #modal-payment-gateway, #modal-admin-hide-reason { z-index: 9500; }
+    #modal-terms, #modal-privacy { z-index: 10000; }
+    #modal-custom-alert { z-index: var(--acknowledge-z-index); }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .room-category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .select-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: #f8fafc;
+      transition: all 0.15s;
+    }
+    .select-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .select-card.selected-feat { border-color: var(--accent); background: var(--accent-light); color: var(--accent-dark); }
+
+    .attribute-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 0.82rem; }
+    .attribute-checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .upload-thumb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .upload-thumb-grid img { width: 100%; height: 78px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    .pg-method-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .pg-method-tab {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .pg-method-tab.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* ================= FOOTER ================= */
+    #app-footer {
+      background: #173b3a;
+      border-top: 4px solid #d97706;
+      color: #cbd5e1;
+      padding: 40px 20px 24px;
+      margin-top: auto;
+    }
+    .footer-grid {
+      max-width: 1280px;
+      margin: 0 auto 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 24px;
+    }
+    .footer-col h4 { color: #fcd34d; font-size: 0.92rem; margin-bottom: 12px; }
+    .footer-col a, .footer-col button.footer-link {
+      display: block;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.84rem;
+      margin-bottom: 7px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .footer-col a:hover, .footer-col button.footer-link:hover { color: #fff; text-decoration: underline; }
+    .dga-banner {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      background: linear-gradient(135deg, #18181b, #0f172a);
+      border: 1.5px solid rgba(217, 119, 6, 0.45);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    #secret-dga-admin-btn {
+      background: none;
+      border: none;
+      color: #fcd34d;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline dotted rgba(252, 211, 77, 0.5);
+    }
+    .footer-motto { font-family: Georgia, serif; font-style: italic; color: #94a3b8; font-size: 0.84rem; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 992px) {
+      #app-header { height: auto; }
+      .header-inner { flex-wrap: wrap; padding: 10px 16px; }
+      #user-nav { order: 2; width: 100%; overflow-x: auto; height: 42px; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .feedback-page-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .split-auth { grid-template-columns: 1fr; }
+      .auth-showcase { padding: 28px 22px; }
+    }
+    @media (max-width: 768px) {
+      .hero-banner { grid-template-columns: 1fr; padding: 26px 20px; }
+      .hero-banner h1 { font-size: 1.7rem; }
+      .card-img-wrap { height: 190px; }
+      .room-category-grid, .attribute-checks { grid-template-columns: 1fr; }
+      .modal-box { max-height: 92dvh; }
+    }
+    @media (max-width: 520px) {
+      .header-actions { width: 100%; justify-content: flex-end; }
+      .filter-grid, .plan-grid, .footer-grid { grid-template-columns: 1fr; }
+      .modal-foot { flex-direction: column-reverse; }
+      .modal-foot .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PERSISTENT HEADER ================= -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="brand-group" onclick="navigateTo('home')">
+        <div class="brand-logo-box">🏡</div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="brand-wordmark">StayHub TN</span>
+          <span class="brand-sub-pill"><img src="/dga-logo.jpg" alt="DGA" style="width:18px; height:18px; border-radius:50%; object-fit:cover;"> Dark Genesis Apex</span>
+        </div>
+      </div>
+
+      <nav id="user-nav">
+        <button class="nav-tab active" data-view="home" onclick="navigateTo('home')">Home</button>
+        <button class="nav-tab" data-view="listings" onclick="navigateTo('listings')">Listings</button>
+        <button class="nav-tab" data-view="saved" onclick="navigateTo('saved')">Saved (<span id="saved-count">0</span>)</button>
+        <button class="nav-tab" data-view="feedback" onclick="navigateTo('feedback')">Feedback</button>
+      </nav>
+
+      <div class="header-actions" id="header-actions"></div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main id="root" class="container">
+
+    <!-- 1. HOME VIEW -->
+    <section id="sec-user-home" class="view-section active">
+      <div class="hero-banner">
+        <div>
+          <div class="hero-pill">⚡ No Brokerage • ₹0 Platform Fee</div>
+          <h1>Find your house, shop or room across Tamil Nadu</h1>
+          <p>Rent or lease verified houses, commercial shops, and single/shared rooms directly from owners with transparent INR pricing and zero middleman fees.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-accent" onclick="navigateTo('listings')">Browse All Properties</button>
+            <button class="btn btn-glass" onclick="triggerNearMe()">📍 Properties Near Me</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-card">
+            <div class="hero-stat-icon">🏘️</div>
+            <div class="hero-stat-val" id="stat-listings-count">0</div>
+            <div class="hero-stat-lbl">Properties Listed</div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="hero-stat-icon">📍</div>
+            <div class="hero-stat-val" id="stat-cities-count">0</div>
+            <div class="hero-stat-lbl">Cities Listed</div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="hero-stat-icon">👥</div>
+            <div class="hero-stat-val" id="stat-users-count">1,450+</div>
+            <div class="hero-stat-lbl">Users</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>⭐ Featured Top Recommendations</h2>
+          <p>Handpicked verified houses, commercial shops, and rooms across Tamil Nadu.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('listings')">View All Listings &rarr;</button>
+      </div>
+      <div id="user-featured-grid" class="cards-grid" style="margin-bottom: 36px;"></div>
+
+      <div id="public-feedback-section">
+        <div class="section-head">
+          <div>
+            <h2>💬 Verified Tenant &amp; Lessee Reviews</h2>
+            <p>Real experiences from families, business owners, and professionals on StayHub TN.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('feedback')">Write a Review</button>
+        </div>
+        <div id="home-reviews-grid" class="reviews-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. LISTINGS CATALOG VIEW -->
+    <section id="sec-user-listings" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>Explore Houses, Shops &amp; Rooms</h2>
+          <p>Filter by category, rent or lease purpose, Tamil Nadu city, and budget.</p>
+        </div>
+      </div>
+
+      <div class="listing-filter-bar">
+        <div class="filter-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Category</label>
+            <select id="listing-filter-category" onchange="applyListingFilters()">
+              <option value="ALL">All (House, Shop &amp; Room)</option>
+              <option value="HOME">House / Villa</option>
+              <option value="SHOP">Commercial Shop</option>
+              <option value="ROOM">Room (Single / Shared)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Purpose</label>
+            <select id="listing-filter-purpose" onchange="applyListingFilters()">
+              <option value="ALL">All (Rent &amp; Lease)</option>
+              <option value="RENT">Monthly Rent</option>
+              <option value="LEASE">Long-Term Lease</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Location / City</label>
+            <div class="input-with-btn">
+              <input type="text" id="listing-filter-location" list="tn-cities-list" placeholder="e.g. Chennai, Coimbatore..." oninput="applyListingFilters()">
+              <button type="button" class="btn btn-outline btn-sm" onclick="triggerNearMe()">Near Me</button>
+            </div>
+            <datalist id="tn-cities-list">
+              <option value="Near Me">
+              <option value="Chennai">
+              <option value="Coimbatore">
+              <option value="Madurai">
+              <option value="Tiruchirappalli">
+              <option value="Salem">
+              <option value="Ooty">
+              <option value="Tirunelveli">
+              <option value="Vellore">
+              <option value="Erode">
+              <option value="Thanjavur">
+              <option value="Hosur">
+            </datalist>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Sort by</label>
+            <select id="listing-filter-sort" onchange="applyListingFilters()">
+              <option value="featured">Featured first</option>
+              <option value="distance">Closest first (Near Me)</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="rating">Best rating</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-footer">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label style="font-size:0.82rem; font-weight:600;">Max Budget (₹):</label>
+            <input type="number" id="listing-filter-max" placeholder="Any" style="width:130px; padding:6px 10px;" oninput="applyListingFilters()">
+            <span class="filter-summary" id="listing-filter-summary">Showing all properties</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="clearListingFilters()">Clear</button>
+            <button class="btn btn-primary btn-sm" onclick="applyListingFilters()">Apply filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="user-catalog-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- 3. SAVED PROPERTIES VIEW -->
+    <section id="sec-user-saved" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>❤️ Saved Favourite Properties</h2>
+          <p>Your shortlisted houses, commercial shops, and rooms.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('listings')">Browse More</button>
+      </div>
+      <div id="user-saved-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- 4. MY BOOKINGS VIEW -->
+    <section id="sec-user-bookings" class="view-section">
+      <div class="section-head">
+        <div>
+          <h2>📄 My Bookings &amp; Escrow Proofs</h2>
+          <p>Official online booking receipts and escrow status for your reservations.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('listings')">Browse Properties</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Property</th>
+              <th>Amount (₹)</th>
+              <th>Payment</th>
+              <th>Escrow Status</th>
+              <th>Date</th>
+              <th>Proof</th>
+            </tr>
+          </thead>
+          <tbody id="user-bookings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. FEEDBACK VIEW -->
+    <section id="sec-user-feedback" class="view-section">
+      <div class="feedback-hero-banner">
+        <div>
+          <span class="badge badge-warning" style="margin-bottom:8px;">Verified Community</span>
+          <h1 style="font-size:1.7rem; font-weight:800;">StayHub TN Tenant &amp; Owner Reviews</h1>
+          <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Share your genuine experience renting or leasing a house, shop, or room.</p>
+        </div>
+        <div class="feedback-score-card">
+          <div style="font-size:2rem; font-weight:800; color:#fcd34d;" id="fb-avg-score">4.8</div>
+          <div style="color:#fcd34d; font-size:0.95rem;">★★★★★</div>
+          <div style="font-size:0.76rem; color:#e2e8f0; margin-top:2px;">Verified Community Score</div>
+        </div>
+      </div>
+
+      <div class="feedback-page-grid">
+        <div class="panel-card" style="position: sticky; top: 90px;">
+          <h3 style="font-size:1.1rem; margin-bottom:14px;">Share Your Experience</h3>
+          <div class="form-group">
+            <label>Your Full Name</label>
+            <input type="text" id="fb-name" placeholder="e.g. Ananth Krishnan">
+          </div>
+          <div class="form-group">
+            <label>Your Role</label>
+            <select id="fb-role">
+              <option value="USER">Tenant / Lessee (User)</option>
+              <option value="OWNER">Property Owner</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Property / Locality</label>
+            <input type="text" id="fb-property" placeholder="e.g. T. Nagar Shop / Peelamedu House">
+          </div>
+          <div class="form-group">
+            <label>Overall Rating (Select 1 to 5)</label>
+            <div class="star-pills" id="fb-star-pills">
+              <button type="button" class="star-pill-btn" onclick="selectFbRating(1, this)">1 ★</button>
+              <button type="button" class="star-pill-btn" onclick="selectFbRating(2, this)">2 ★</button>
+              <button type="button" class="star-pill-btn" onclick="selectFbRating(3, this)">3 ★</button>
+              <button type="button" class="star-pill-btn" onclick="selectFbRating(4, this)">4 ★</button>
+              <button type="button" class="star-pill-btn active" onclick="selectFbRating(5, this)">5 ★</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Your Review Message</label>
+            <textarea id="fb-message" rows="3" placeholder="Tell others about the property, owner responsiveness, and terms..."></textarea>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="fb-confirm"> I confirm this review reflects my genuine experience.
+          </label>
+          <button class="btn btn-primary" style="width:100%;" onclick="submitFeedback()">Post Review</button>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">Community Experiences (<span id="fb-total-count">0</span>)</h3>
+            <div class="star-pills" id="fb-filter-chips">
+              <button class="star-pill-btn active" onclick="filterFeedbacks('ALL', this)">All</button>
+              <button class="star-pill-btn" onclick="filterFeedbacks(5, this)">5 ★</button>
+              <button class="star-pill-btn" onclick="filterFeedbacks(4, this)">4 ★</button>
+              <button class="star-pill-btn" onclick="filterFeedbacks(3, this)">3 ★</button>
+            </div>
+          </div>
+          <div id="fb-feed-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SPLIT-SCREEN RESIDENT / TENANT AUTH -->
+    <section id="sec-auth-user" class="view-section">
+      <div class="split-auth">
+        <div class="auth-showcase">
+          <div class="auth-kicker">FIND YOUR PLACE IN TAMIL NADU</div>
+          <h2 style="font-size:1.85rem; font-weight:800; line-height:1.2; margin-bottom:12px;">Good stays and spaces start with direct trust.</h2>
+          <p style="color:#cbd5e1; font-size:0.94rem;">Sign in to book houses, commercial shops, or rooms with ₹0 brokerage, instant booking proof, and escrow protection. Demo: <b>tenant@gmail.com / tenant123</b></p>
+        </div>
+        <div class="auth-panel">
+          <div class="segmented-toggle">
+            <button class="seg-btn active" id="user-seg-in" onclick="setAuthMode('user', 'signin')">Sign In</button>
+            <button class="seg-btn" id="user-seg-up" onclick="setAuthMode('user', 'signup')">Create Account</button>
+          </div>
+          <button class="btn btn-outline" style="width:100%;" onclick="loginWithGoogle('USER')">🌐 Continue with Google</button>
+          <div class="auth-divider">or with email</div>
+          <div class="form-group">
+            <label>Email address</label>
+            <input type="email" id="user-auth-email" value="tenant@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="user-auth-pass" value="tenant123">
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="user-auth-terms" checked>
+            <span>I agree to the <a href="#" onclick="openModal('modal-terms'); return false;" style="color:var(--primary);">Tenant &amp; Lessee Terms</a></span>
+          </label>
+          <button class="btn btn-primary" style="width:100%;" id="user-auth-submit-btn" onclick="submitAuth('USER')">Sign In</button>
+          <button class="btn btn-outline btn-sm" style="margin-top:12px; width:100%;" onclick="navigateTo('listings')">Continue browsing without signing in</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SPLIT-SCREEN OWNER AUTH -->
+    <section id="sec-auth-owner" class="view-section">
+      <div class="split-auth">
+        <div class="auth-showcase">
+          <div class="auth-kicker">LIST YOUR HOUSE, SHOP OR ROOM</div>
+          <h2 style="font-size:1.85rem; font-weight:800; line-height:1.2; margin-bottom:12px;">Reach verified Tamil Nadu tenants &amp; lessees directly.</h2>
+          <p style="color:#cbd5e1; font-size:0.94rem;">Manage monthly rent and long-term lease listings, upload photos, set rules, and receive direct calls or escrow bookings. Demo: <b>owner@stayhub.in / owner123</b></p>
+        </div>
+        <div class="auth-panel">
+          <div class="segmented-toggle">
+            <button class="seg-btn active" id="owner-seg-in" onclick="setAuthMode('owner', 'signin')">Sign In</button>
+            <button class="seg-btn" id="owner-seg-up" onclick="setAuthMode('owner', 'signup')">Register Owner</button>
+          </div>
+          <button class="btn btn-outline" style="width:100%;" onclick="loginWithGoogle('OWNER')">🌐 Continue with Google</button>
+          <div class="auth-divider">or owner email</div>
+          <div class="form-group">
+            <label>Owner Email</label>
+            <input type="email" id="owner-auth-email" value="owner@stayhub.in">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="owner-auth-pass" value="owner123">
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="owner-auth-terms" checked>
+            <span>I accept the <a href="#" onclick="openModal('modal-terms'); return false;" style="color:var(--primary);">Property Owner Terms</a></span>
+          </label>
+          <button class="btn btn-accent" style="width:100%;" id="owner-auth-submit-btn" onclick="submitAuth('OWNER')">Sign in to Owner Dashboard</button>
+          <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:0.8rem;">
+            <a href="#" onclick="navigateTo('auth-user'); return false;" style="color:var(--primary);">Tenant Sign In</a>
+            <a href="#" onclick="navigateTo('listings'); return false;" style="color:var(--muted);">Continue Browsing</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. OWNER DASHBOARD -->
+    <section id="sec-owner-dashboard" class="view-section">
+      <div class="owner-banner">
+        <div>
+          <h2 style="font-size:1.45rem; font-weight:800;">Owner Property Dashboard</h2>
+          <p style="font-size:0.86rem; color:#dbeafe;">Manage your House, Shop &amp; Room listings for Rent or Lease.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="openOwnerAddModal()">+ Post New Property</button>
+          <button class="btn btn-glass btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="owner-notifications-area"></div>
+
+      <div class="notif-card" style="margin-bottom:16px;">
+        <b>📋 Property Owner Terms &amp; Launch Offer:</b> 1-Month Listing is <b>₹0 (Free Launch Offer)</b> &amp; 3-Month Listing is <b>₹9</b>. All new or edited listings enter Pending Review until verified by Dark Genesis Apex Admin. <a href="/terms#owner-terms" target="_blank" style="color:var(--primary); font-weight:600;">Read Full Owner Terms &amp; Conditions</a>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property &amp; Type</th>
+              <th>Purpose</th>
+              <th>Location</th>
+              <th>Rent / Lease (₹)</th>
+              <th>Plan &amp; Boost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="owner-listings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. MASTER ADMIN CONSOLE -->
+    <section id="sec-admin-dashboard" class="view-section">
+      <div class="admin-bar">
+        <div>
+          <span class="badge badge-warning" style="margin-bottom:4px;">Product of Dark Genesis Apex (DGA Tech)</span>
+          <h2 style="font-size:1.35rem; font-weight:800;">StayHub TN Master Admin Console</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-glass btn-sm" onclick="navigateTo('listings')">User View</button>
+          <button class="btn btn-glass btn-sm" onclick="navigateTo('owner-dashboard')">Owner View</button>
+          <button class="btn btn-accent btn-sm" onclick="navigateTo('admin-dashboard')">Admin Console</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Exit Admin</button>
+        </div>
+      </div>
+
+      <div class="admin-nav">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('pending', this)">Pending Approvals</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('all', this)">All Listings &amp; Moderation</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('plans', this)">Listing Plans &amp; Payments</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('escrow', this)">Booking Payment Details &amp; Escrow</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('feedbacks', this)">User &amp; Owner Feedbacks</button>
+      </div>
+
+      <div id="admin-tab-pending" class="admin-tab-panel table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Category &amp; Purpose</th>
+              <th>City / Landmark</th>
+              <th>Price (₹)</th>
+              <th>Owner</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-pending-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-tab-all" class="admin-tab-panel table-container" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Category</th>
+              <th>City / Landmark</th>
+              <th>Status</th>
+              <th>Visibility</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-all-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-tab-plans" class="admin-tab-panel table-container" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Listing Plan</th>
+              <th>Featured Boost</th>
+              <th>Total Fee (₹)</th>
+              <th>Owner Phone</th>
+              <th>Website</th>
+            </tr>
+          </thead>
+          <tbody id="admin-plans-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-tab-escrow" class="admin-tab-panel table-container" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Property</th>
+              <th>Tenant / Lessee</th>
+              <th>Amount (₹)</th>
+              <th>Razorpay Order ID</th>
+              <th>Payment ID</th>
+              <th>Payment Status</th>
+              <th>Escrow Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-escrow-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-tab-feedbacks" class="admin-tab-panel" style="display:none;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+          <div class="table-container">
+            <div style="padding:12px 14px; font-weight:800; background:#f8fafc; border-bottom:1px solid var(--border);">👤 User / Tenant Feedbacks</div>
+            <table>
+              <thead><tr><th>User</th><th>Property</th><th>Rating</th><th>Comment</th></tr></thead>
+              <tbody id="admin-user-fb-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-container">
+            <div style="padding:12px 14px; font-weight:800; background:#fffbeb; border-bottom:1px solid var(--border);">🏠 Property Owner Feedbacks</div>
+            <table>
+              <thead><tr><th>Owner</th><th>Property</th><th>Rating</th><th>Comment</th></tr></thead>
+              <tbody id="admin-owner-fb-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= PERSISTENT FOOTER ================= -->
+  <footer id="app-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>🏡 StayHub TN</h4>
+        <p style="font-size:0.84rem; line-height:1.6;">Direct marketplace for House, Commercial Shop &amp; Room Rentals and Leases across Tamil Nadu.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Tenant &amp; Lessee</h4>
+        <button class="footer-link" onclick="navigateTo('home')">Home</button>
+        <button class="footer-link" onclick="navigateTo('listings')">Browse properties</button>
+        <button class="footer-link" onclick="navigateTo('saved')">Saved properties</button>
+        <button class="footer-link" onclick="navigateTo('feedback')">Feedback</button>
+        <button class="footer-link" onclick="navigateTo('auth-user')">Sign in or create account</button>
+      </div>
+      <div class="footer-col">
+        <h4>Before you book</h4>
+        <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">Verify agreement tenure, security deposit, and facilities directly with the owner.</p>
+        <button class="footer-link" onclick="navigateTo('listings')">Compare available properties</button>
+        <a href="mailto:darkgenisisapex@gmail.com">Ask a booking question</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="mailto:darkgenisisapex@gmail.com">darkgenisisapex@gmail.com</a>
+        <a href="tel:+919176287736">+91 9176287736</a>
+        <span style="font-size:0.82rem; display:block; margin-bottom:7px;">Tamil Nadu, India</span>
+        <button class="footer-link" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Back to top</button>
+      </div>
+    </div>
+
+    <div class="dga-banner">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <img src="/dga-logo.jpg" alt="Dark Genesis Apex" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1.5px solid #fcd34d;">
+        <span>Product of Dark Genesis Apex</span>
+        <button id="secret-dga-admin-btn" onclick="openModal('modal-admin-login')">DGA Tech</button>
+      </div>
+      <div class="footer-motto">"A powerful new beginning that rises to the highest level."</div>
+    </div>
+
+    <div style="text-align:center; font-size:0.8rem; color:#94a3b8;">
+      &copy; 2026 StayHub TN • SQLite Backend &amp; Escrow Payment Enabled
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. PROPERTY DETAIL MODAL -->
+  <div id="modal-pg-details" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="det-title" style="font-size:1.15rem; font-weight:800;">Property Details</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-pg-details')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="card-img-wrap" style="height:230px; border-radius:12px; margin-bottom:14px;">
+          <div class="card-carousel-track" id="det-carousel"></div>
+          <div class="card-img-counter" id="det-img-counter">1 / 3</div>
+          <button class="gallery-nav prev" onclick="scrollDetailCarousel(-1)">‹</button>
+          <button class="gallery-nav next" onclick="scrollDetailCarousel(1)">›</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <div id="det-badges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"></div>
+            <div id="det-location" style="font-size:0.88rem; color:var(--muted);">📍 Location</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="det-price" style="font-size:1.35rem; font-weight:800; color:var(--primary);">₹0</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Security Deposit: <b id="det-deposit">₹0</b></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <h4 style="font-size:0.86rem; margin-bottom:6px;">Included Facilities &amp; Features</h4>
+          <div id="det-facilities" class="card-spec-row"></div>
+        </div>
+
+        <div style="background:var(--accent-light); border:1px solid #fde68a; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <h4 style="font-size:0.86rem; color:var(--accent-dark); margin-bottom:4px;">📋 Property Rules &amp; Lease Terms</h4>
+          <p id="det-rules" style="font-size:0.82rem; color:#92400e; white-space:pre-line;"></p>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+          <h4 style="font-size:0.86rem; margin-bottom:8px;">Owner Contact</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="det-call" href="#" class="btn btn-primary btn-sm">📞 Call Owner</a>
+            <a id="det-wa" href="#" target="_blank" class="btn btn-wa btn-sm">💬 WhatsApp</a>
+            <a id="det-email" href="#" class="btn btn-outline btn-sm">✉️ Email</a>
+            <a id="det-web" href="#" target="_blank" class="btn btn-outline btn-sm">🌐 Website</a>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <h4 style="font-size:0.86rem; margin-bottom:6px;">Location Map View</h4>
+          <iframe id="det-map" style="width:100%; height:180px; border:1px solid var(--border); border-radius:10px;" loading="lazy"></iframe>
+        </div>
+
+        <div style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:12px; font-size:0.82rem; color:#3730a3;">
+          ⚡ <b>10% First-Booking Offer</b> — Applicable when booking/reserving through StayHub TN for the first time with ₹0 brokerage.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="toggleSave(activeDetailId)">❤️ Save / Unsave</button>
+        <button class="btn btn-outline" onclick="closeModal('modal-pg-details')">Close</button>
+        <button class="btn btn-primary" onclick="startBookingFlow()">Proceed to Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BOOKING CHECK-IN MODAL -->
+  <div id="modal-booking" class="modal-overlay">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 style="font-size:1.1rem; font-weight:800;">Property Booking &amp; Check-In Details</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-booking')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="bk-summary" style="background:var(--primary-light); padding:10px 12px; border-radius:8px; font-size:0.84rem; margin-bottom:14px;"></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="bk-name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>10-Digit Mobile Number</label>
+          <input type="tel" id="bk-phone" placeholder="9876543210">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="bk-email" placeholder="you@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Hometown / Native Place</label>
+          <input type="text" id="bk-hometown" placeholder="e.g. Madurai, Tamil Nadu">
+        </div>
+        <div class="form-group">
+          <label>Purpose of Stay / Lease</label>
+          <select id="bk-purpose">
+            <option value="Family / Residential">Family / Residential</option>
+            <option value="Commercial / Business">Commercial / Business</option>
+            <option value="Working Professional / Student">Working Professional / Student</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Move-In / Agreement Notes</label>
+          <textarea id="bk-notes" rows="2" placeholder="Preferred move-in date or agreement requests..."></textarea>
+        </div>
+        <div id="bk-payment-box" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.83rem;">
+          <div style="font-weight:700; margin-bottom:6px; color:var(--primary);">💳 Payment &amp; Escrow Breakdown</div>
+          <div style="display:flex; justify-content:space-between;"><span>Booking Amount:</span><b id="bk-pay-amt">₹0</b></div>
+          <div style="display:flex; justify-content:space-between;"><span>Platform / Brokerage Fee:</span><b style="color:var(--success);">₹0</b></div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Secured by Razorpay Escrow • Released to owner after check-in.</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-booking')">Cancel</button>
+        <button class="btn btn-primary" onclick="initiatePayment('BOOKING')">Proceed to Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DEMO PAYMENT GATEWAY MODAL (Fallback when Razorpay keys are not set) -->
+  <div id="modal-payment-gateway" class="modal-overlay">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 style="font-size:1.05rem; font-weight:800;">🔒 Demo Secure Checkout</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-payment-gateway')">Cancel</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.85rem; color:var(--muted);" id="pg-desc">Booking Amount</span>
+          <b style="font-size:1.2rem; color:var(--primary);" id="pg-amount">₹0</b>
+        </div>
+        <div class="pg-method-tabs">
+          <button class="pg-method-tab active" onclick="selectPgMethod(this)">UPI / QR</button>
+          <button class="pg-method-tab" onclick="selectPgMethod(this)">Card</button>
+          <button class="pg-method-tab" onclick="selectPgMethod(this)">NetBanking</button>
+        </div>
+        <div class="form-group">
+          <label>UPI ID / Reference</label>
+          <input type="text" id="pg-ref" value="tenant@okaxis">
+        </div>
+        <p style="font-size:0.75rem; color:var(--muted);">Running in Demo Checkout mode. Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code> for live Razorpay.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-success" style="width:100%;" onclick="completeDemoPayment()">Pay Securely &amp; Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. OWNER ADD / EDIT PROPERTY MODAL -->
+  <div id="modal-owner-add-pg" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="owner-modal-title" style="font-size:1.1rem; font-weight:800;">Post House, Commercial Shop, or Room</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-owner-add-pg')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Property Title</label>
+          <input type="text" id="op-title" placeholder="e.g. T. Nagar Main Road Commercial Shop Space">
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <div class="room-category-grid" id="op-cat-cards">
+            <div class="select-card selected" onclick="selectOwnerCategory('HOME', this)">🏠 House / Villa</div>
+            <div class="select-card" onclick="selectOwnerCategory('SHOP', this)">🏪 Commercial Shop</div>
+            <div class="select-card" onclick="selectOwnerCategory('ROOM', this)">🛏️ Room</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Purpose</label>
+            <select id="op-purpose">
+              <option value="RENT">Monthly Rent</option>
+              <option value="LEASE">Long-Term Lease</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Configuration / Type</label>
+            <select id="op-config">
+              <option value="1 BHK House">1 BHK House</option>
+              <option value="2 BHK House">2 BHK House</option>
+              <option value="3 BHK House">3 BHK House</option>
+              <option value="Commercial Shop">Commercial Shop</option>
+              <option value="Single Room">Single Room</option>
+              <option value="Shared Room">Shared Room</option>
+              <option value="Studio / 1 RK Room">Studio / 1 RK Room</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Tamil Nadu City / Landmark</label>
+            <input type="text" id="op-landmark" list="tn-cities-list" placeholder="e.g. Peelamedu, Coimbatore">
+          </div>
+          <div class="form-group">
+            <label>Ideal For</label>
+            <input type="text" id="op-audience" placeholder="e.g. Families, Retail Store, Students">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Rent / Lease Amount (₹)</label>
+            <input type="number" id="op-rent" placeholder="e.g. 18000">
+          </div>
+          <div class="form-group">
+            <label>Security Deposit (₹)</label>
+            <input type="number" id="op-deposit" placeholder="e.g. 75000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Upload Property Photos (up to 3)</label>
+          <input type="file" id="op-files" accept="image/*" multiple onchange="handleOwnerImageUpload(event)">
+          <div id="op-thumb-grid" class="upload-thumb-grid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Facilities &amp; Features</label>
+          <div class="attribute-checks">
+            <label><input type="checkbox" class="op-fac" value="Prime Road Facing"> Road Facing</label>
+            <label><input type="checkbox" class="op-fac" value="3-Phase Power"> 3-Phase Power</label>
+            <label><input type="checkbox" class="op-fac" value="Covered Parking"> Parking</label>
+            <label><input type="checkbox" class="op-fac" value="CCTV Security"> CCTV</label>
+            <label><input type="checkbox" class="op-fac" value="24/7 Water"> 24/7 Water</label>
+            <label><input type="checkbox" class="op-fac" value="High-Speed WiFi"> High-Speed WiFi</label>
+            <label><input type="checkbox" class="op-fac" value="Furnished / AC"> Furnished / AC</label>
+            <label><input type="checkbox" class="op-fac" value="Attached Bath"> Attached Bath</label>
+            <label><input type="checkbox" class="op-fac" value="Power Backup"> Power Backup</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Rules &amp; Lease Guidelines</label>
+          <textarea id="op-rules" rows="2" placeholder="Agreement tenure, maintenance, or property rules..."></textarea>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Phone (WhatsApp)</label>
+            <input type="text" id="op-phone" placeholder="+91 9876543210">
+          </div>
+          <div class="form-group">
+            <label>Owner Email</label>
+            <input type="email" id="op-email" placeholder="owner@stayhub.in">
+          </div>
+          <div class="form-group">
+            <label>Website (Optional)</label>
+            <input type="url" id="op-website" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="form-group" id="op-plan-section">
+          <label>Listing Plan (Launch Offer)</label>
+          <div class="plan-grid" id="op-listing-plans">
+            <div class="select-card selected" onclick="selectListingPlan('1 Month Plan', 0, this)">1 Month (Launch Offer)<br><b style="color:var(--success);">₹0 FREE</b></div>
+            <div class="select-card" onclick="selectListingPlan('3 Months Plan', 9, this)">3 Months (Launch Offer)<br><b style="color:var(--primary);">₹9</b></div>
+            <div class="select-card" onclick="selectListingPlan('6 Months Plan', 29, this)">6 Months<br><b style="color:var(--primary);">₹29</b></div>
+            <div class="select-card" onclick="selectListingPlan('1 Year Plan', 59, this)">1 Year<br><b style="color:var(--primary);">₹59</b></div>
+          </div>
+        </div>
+
+        <div class="form-group" id="op-feat-section">
+          <label>Optional Featured Boost (Reduced Launch Pricing)</label>
+          <div class="plan-grid" id="op-featured-plans">
+            <div class="select-card selected-feat" onclick="selectFeaturedPlan('Standard', 0, this)">Standard<br><b style="color:var(--accent-dark);">₹0 Extra</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('1 Week Featured', 19, this)">1 Week Boost<br><b style="color:var(--accent-dark);">₹19</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('1 Month Featured', 49, this)">1 Month Boost<br><b style="color:var(--accent-dark);">₹49</b></div>
+            <div class="select-card" onclick="selectFeaturedPlan('3 Months Featured', 99, this)">3 Months Boost<br><b style="color:var(--accent-dark);">₹99</b></div>
+          </div>
+        </div>
+
+        <div id="op-payment-summary" style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:12px; font-size:0.83rem; margin-bottom:12px;">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">💳 Listing Payment Summary</div>
+          <div id="op-pay-breakdown">1 Month Plan (₹0) + Standard (₹0) = <b>Total Payable: ₹0</b></div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); cursor:pointer;">
+          <input type="checkbox" id="op-terms-check" checked>
+          <span>I accept the <a href="/terms#owner-terms" target="_blank" style="color:var(--primary);">Property Owner Terms &amp; Conditions</a> and confirm all listing details are accurate.</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-owner-add-pg')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitOwnerProperty()">Submit for Verification</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ADMIN LOGIN MODAL -->
+  <div id="modal-admin-login" class="modal-overlay">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head" style="background:#0f172a; color:#fff; border-bottom:2px solid var(--accent);">
+        <h3 style="font-size:1.05rem;">⚡ Master Admin Console</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-admin-login')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="adm-email" value="darkgenisisapex@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adm-pass" value="admin123">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-accent" style="width:100%;" onclick="submitAdminLogin()">Authenticate &amp; Enter Console</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. ADMIN HIDE REASON MODAL -->
+  <div id="modal-admin-hide-reason" class="modal-overlay">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 style="font-size:1.05rem;">Hide / Suspend Listing</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-admin-hide-reason')">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Moderation Reason (sent to Owner Dashboard)</label>
+          <textarea id="adm-hide-reason-input" rows="3" placeholder="e.g. Missing clear photos or incomplete lease terms..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-admin-hide-reason')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmAdminHide()">Hide Listing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. TERMS & PRIVACY MODALS -->
+  <div id="modal-terms" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Terms of Service — StayHub TN</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-terms')">Close</button>
+      </div>
+      <div class="modal-body" style="font-size:0.86rem; line-height:1.65;">
+        <p><b>1. Scope:</b> StayHub TN connects Tenants/Lessees directly with Property Owners for Houses, Commercial Shops, and Rooms across Tamil Nadu with ₹0 brokerage.</p>
+        <p style="margin-top:8px;"><b>2. Owners:</b> Owners must provide accurate pricing, deposit, photos, and lease/rent terms. Edited listings enter Pending Review until approved.</p>
+        <p style="margin-top:8px;"><b>3. Escrow:</b> Online booking payments are held in escrow until check-in / key handover confirmation.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-privacy" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Privacy Policy — StayHub TN</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-privacy')">Close</button>
+      </div>
+      <div class="modal-body" style="font-size:0.86rem; line-height:1.65;">
+        <p>StayHub TN stores account, listing, and booking records in its SQLite database solely to connect tenants, lessees, and property owners in Tamil Nadu.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. CUSTOM ALERT MODAL -->
+  <div id="modal-custom-alert" class="modal-overlay">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 id="alert-title" style="font-size:1.05rem; font-weight:800;">Notice</h3>
+      </div>
+      <div class="modal-body">
+        <p id="alert-msg" style="font-size:0.9rem; white-space:pre-line;"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" style="width:100%;" onclick="closeModal('modal-custom-alert')">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. OFFICIAL BOOKING PROOF MODAL -->
+  <div id="modal-booking-proof" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head" style="background:linear-gradient(135deg,#1e1b4b,#312e81); color:#fff;">
+        <h3 style="font-size:1.05rem; font-weight:800;">📄 Official Online Booking Proof</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-booking-proof')">Close</button>
+      </div>
+      <div class="modal-body" id="proof-body" style="font-size:0.88rem; line-height:1.7;"></div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-booking-proof')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION SCRIPT ================= -->
+  <script>
+    const SAVED_KEY = 'stayhub_tn_saved_ids';
+    const TOKEN_KEY = 'stayhub_tn_jwt';
+
+    let properties = [];
+    let feedbacks = [];
+    let platformStats = { listings: 0, cities: 0, users: 1450 };
+    let currentSession = null;
+    let savedIds = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    let userLocation = null;
+    let activeDetailId = null;
+    let currentOrderPayload = null;
+    let pendingOwnerProp = null;
+    let pendingHideId = null;
+    let editingOwnerId = null;
+    let uploadedImages = [];
+    let selectedOwnerCat = 'HOME';
+    let selectedListingPlan = { duration: '1 Month Plan', price: 0 };
+    let selectedFeaturedPlan = { duration: 'Standard', price: 0 };
+    let selectedFbRating = 5;
+    let activeFbFilter = 'ALL';
+    let authModes = { user: 'signin', owner: 'signin' };
+
+    async function api(url, options = {}) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function showAlert(msg, title = 'Notice') {
+      document.getElementById('alert-title').innerText = title;
+      document.getElementById('alert-msg').innerText = msg;
+      openModal('modal-custom-alert');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function navigateTo(view) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+      const directIds = ['auth-user', 'auth-owner', 'owner-dashboard', 'admin-dashboard'];
+      const targetId = directIds.includes(view) ? `sec-${view}` : `sec-user-${view}`;
+      const target = document.getElementById(targetId);
+      if (target) target.classList.add('active');
+
+      const navBtn = document.querySelector(`.nav-tab[data-view="${view}"]`);
+      if (navBtn) navBtn.classList.add('active');
+
+      if (view === 'home') renderHome();
+      if (view === 'listings') applyListingFilters();
+      if (view === 'saved') renderSaved();
+      if (view === 'bookings') loadUserBookings();
+      if (view === 'feedback') loadFeedbacks();
+      if (view === 'owner-dashboard') renderOwnerDashboard();
+      if (view === 'admin-dashboard') renderAdminDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeaderActions() {
+      const box = document.getElementById('header-actions');
+      document.getElementById('saved-count').innerText = savedIds.length;
+      if (!currentSession) {
+        box.innerHTML = `
+          <button class="btn btn-primary btn-sm" onclick="navigateTo('auth-user')">Sign in</button>
+          <button class="btn btn-accent btn-sm" onclick="navigateTo('auth-owner')">List Property +</button>
+        `;
+      } else if (currentSession.role === 'USER') {
+        box.innerHTML = `
+          <span id="header-user-tag">${currentSession.email.split('@')[0]}</span>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('bookings')">My Bookings</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Sign out</button>
+        `;
+      } else {
+        const dashView = currentSession.role === 'ADMIN' ? 'admin-dashboard' : 'owner-dashboard';
+        const dashLabel = currentSession.role === 'ADMIN' ? 'Admin Console' : 'Owner Dashboard';
+        box.innerHTML = `
+          <span id="header-user-tag">${currentSession.email.split('@')[0]} (${currentSession.role})</span>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('${dashView}')">${dashLabel}</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Sign out</button>
+        `;
+      }
+    }
+
+    async function loadProperties() {
+      try {
+        const data = await api('/api/properties');
+        properties = data.properties || [];
+        platformStats = data.stats || platformStats;
+        renderHome();
+        applyListingFilters();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderHome() {
+      document.getElementById('stat-listings-count').innerText = platformStats.listings || properties.length;
+      document.getElementById('stat-cities-count').innerText = platformStats.cities || 6;
+      document.getElementById('stat-users-count').innerText = `${(platformStats.users || 1450).toLocaleString('en-IN')}+`;
+
+      const featGrid = document.getElementById('user-featured-grid');
+      const featured = properties.filter(p => p.isFeatured);
+      featGrid.innerHTML = '';
+      featured.forEach(p => featGrid.appendChild(buildPropertyCard(p)));
+
+      const revGrid = document.getElementById('home-reviews-grid');
+      revGrid.innerHTML = feedbacks.slice(0, 3).map(f => `
+        <div class="review-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b>${f.user}</b>
+            <span class="badge badge-success">Verified</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">${f.property}</div>
+          <div style="color:var(--accent); font-weight:700; font-size:0.85rem; margin-bottom:6px;">${'★'.repeat(f.rating)} (${f.rating}.0)</div>
+          <p style="font-size:0.84rem; color:var(--text);">"${f.comment}"</p>
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:8px;">Published ${f.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function triggerNearMe() {
+      const activate = (lat, lng) => {
+        userLocation = { lat, lng };
+        document.getElementById('listing-filter-location').value = 'Near Me';
+        document.getElementById('listing-filter-sort').value = 'distance';
+        navigateTo('listings');
+      };
+      if (!navigator.geolocation) { activate(13.0827, 80.2707); return; }
+      navigator.geolocation.getCurrentPosition(
+        pos => activate(pos.coords.latitude, pos.coords.longitude),
+        () => activate(13.0827, 80.2707)
+      );
+    }
+
+    function applyListingFilters() {
+      const cat = document.getElementById('listing-filter-category').value;
+      const purp = document.getElementById('listing-filter-purpose').value;
+      const locText = document.getElementById('listing-filter-location').value.trim().toLowerCase();
+      const sortBy = document.getElementById('listing-filter-sort').value;
+      const maxPrice = parseFloat(document.getElementById('listing-filter-max').value) || Infinity;
+
+      let list = [...properties];
+      if (cat !== 'ALL') list = list.filter(p => p.category === cat);
+      if (purp !== 'ALL') list = list.filter(p => p.purpose === purp);
+      if (maxPrice < Infinity) list = list.filter(p => p.rent <= maxPrice);
+
+      if (locText && locText !== 'near me') {
+        list = list.filter(p => p.landmark.toLowerCase().includes(locText) || p.city.toLowerCase().includes(locText));
+      } else if (locText === 'near me' && userLocation) {
+        list = list.map(p => ({ ...p, _dist: calcDistanceKm(userLocation.lat, userLocation.lng, p.lat || 13.08, p.lng || 80.27) }))
+                   .filter(p => p._dist <= 25);
+      }
+
+      if (sortBy === 'featured') list.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+      if (sortBy === 'price-asc') list.sort((a, b) => a.rent - b.rent);
+      if (sortBy === 'price-desc') list.sort((a, b) => b.rent - a.rent);
+      if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+      if (sortBy === 'distance' && userLocation) {
+        list.sort((a, b) => calcDistanceKm(userLocation.lat, userLocation.lng, a.lat || 13.08, a.lng || 80.27) - calcDistanceKm(userLocation.lat, userLocation.lng, b.lat || 13.08, b.lng || 80.27));
+      }
+
+      const minRent = list.length ? Math.min(...list.map(p => p.rent)) : 0;
+      document.getElementById('listing-filter-summary').innerText = `Showing ${list.length} properties${minRent ? ` · Min price: ₹${minRent.toLocaleString('en-IN')}` : ''}`;
+
+      const grid = document.getElementById('user-catalog-grid');
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="panel-card" style="grid-column:1/-1; text-align:center; padding:36px;">
+            <h3 style="margin-bottom:6px;">No matching properties found</h3>
+            <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Try clearing your location or budget filters to view all Tamil Nadu houses, shops, and rooms.</p>
+            <button class="btn btn-primary btn-sm" onclick="clearListingFilters()">Show All Properties</button>
+          </div>
+        `;
+        return;
+      }
+      list.forEach(p => grid.appendChild(buildPropertyCard(p)));
+    }
+
+    function clearListingFilters() {
+      document.getElementById('listing-filter-category').value = 'ALL';
+      document.getElementById('listing-filter-purpose').value = 'ALL';
+      document.getElementById('listing-filter-location').value = '';
+      document.getElementById('listing-filter-max').value = '';
+      document.getElementById('listing-filter-sort').value = 'featured';
+      applyListingFilters();
+    }
+
+    function buildPropertyCard(p) {
+      const card = document.createElement('div');
+      card.className = `card${p.isFeatured ? ' card-featured' : ''}`;
+      const isSaved = savedIds.includes(p.id);
+      const isLease = p.purpose === 'LEASE';
+      const catLabel = p.category === 'HOME' ? 'House' : (p.category === 'SHOP' ? 'Shop' : 'Room');
+      const finalPrice = p.discountPct ? Math.round(p.rent * (1 - p.discountPct / 100)) : p.rent;
+
+      card.innerHTML = `
+        <div class="card-top-header">
+          <div class="card-top-row">
+            <h3>${p.title}</h3>
+            ${p.isFeatured ? '<span class="badge badge-featured">⚡ Featured</span>' : ''}
+          </div>
+          <div class="card-loc">📍 ${p.landmark}${p._dist ? ` · ${p._dist.toFixed(1)} km` : ''}</div>
+        </div>
+
+        <div class="card-img-wrap">
+          <div class="card-carousel-track" id="track-${p.id}">
+            ${p.images.map(src => `<img src="${src}" alt="${p.title}">`).join('')}
+          </div>
+          ${p.discountPct ? `<div class="card-discount-ribbon">${p.discountPct}% OFF</div>` : ''}
+          <div class="card-img-counter" id="cnt-${p.id}">1 / ${p.images.length}</div>
+          <button class="card-like-btn ${isSaved ? 'saved' : ''}" onclick="toggleSave(${p.id}, event)" title="Save property">${isSaved ? '❤️' : '🤍'}</button>
+          ${p.images.length > 1 ? `
+            <button class="gallery-nav prev" onclick="slideCard(${p.id}, -1)">‹</button>
+            <button class="gallery-nav next" onclick="slideCard(${p.id}, 1)">›</button>
+          ` : ''}
+        </div>
+
+        <div class="card-body">
+          <div class="card-badges-row">
+            <span class="badge badge-info">${p.purpose}</span>
+            <span class="badge badge-muted">${catLabel}</span>
+            <span class="badge badge-muted">${p.config}</span>
+          </div>
+          <div class="card-audience">Ideal for: ${p.audience || 'Tenants & Lessees'}</div>
+          <div class="card-spec-row">
+            <span class="card-spec-pill">Deposit: ₹${p.deposit.toLocaleString('en-IN')}</span>
+            ${p.facilities.slice(0, 2).map(f => `<span class="card-spec-pill">${f}</span>`).join('')}
+          </div>
+          <div class="card-stars">${'★'.repeat(Math.round(p.rating))} (${Number(p.rating).toFixed(1)})</div>
+          <div class="card-review">"${p.reviewSnippet || 'Verified direct owner listing with transparent terms.'}"</div>
+          <div class="card-price">
+            <span class="price-now">₹${finalPrice.toLocaleString('en-IN')}</span>
+            ${p.discountPct ? `<span class="price-old">₹${p.rent.toLocaleString('en-IN')}</span>` : ''}
+            <span class="price-unit">${isLease ? '/ lease sum' : (p.discountPct ? '/ 1st mo' : '/ month')}</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="openDetailModal(${p.id})">View Details &amp; Book</button>
+        </div>
+      `;
+      return card;
+    }
+
+    function slideCard(id, dir) {
+      const track = document.getElementById(`track-${id}`);
+      const cnt = document.getElementById(`cnt-${id}`);
+      const p = properties.find(x => x.id === id);
+      const w = track.clientWidth;
+      const nextIdx = Math.max(0, Math.min(p.images.length - 1, Math.round(track.scrollLeft / w) + dir));
+      track.scrollTo({ left: nextIdx * w, behavior: 'smooth' });
+      cnt.innerText = `${nextIdx + 1} / ${p.images.length}`;
+    }
+
+    function toggleSave(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (savedIds.includes(id)) savedIds = savedIds.filter(x => x !== id);
+      else savedIds.push(id);
+      localStorage.setItem(SAVED_KEY, JSON.stringify(savedIds));
+      renderHeaderActions();
+      renderHome();
+      applyListingFilters();
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const grid = document.getElementById('user-saved-grid');
+      const savedProps = properties.filter(p => savedIds.includes(p.id));
+      grid.innerHTML = '';
+      if (savedProps.length === 0) {
+        grid.innerHTML = `
+          <div class="panel-card" style="grid-column:1/-1; text-align:center; border-style:dashed; padding:40px;">
+            <h3 style="margin-bottom:6px;">No saved properties yet</h3>
+            <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Tap the heart icon on any house, shop, or room to compare it later.</p>
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('listings')">Browse Properties</button>
+          </div>
+        `;
+        return;
+      }
+      savedProps.forEach(p => grid.appendChild(buildPropertyCard(p)));
+    }
+
+    function openDetailModal(id, customList) {
+      activeDetailId = id;
+      const p = (customList || properties).find(x => x.id === id);
+      if (!p) return;
+      const isLease = p.purpose === 'LEASE';
+      const finalPrice = p.discountPct ? Math.round(p.rent * (1 - p.discountPct / 100)) : p.rent;
+
+      document.getElementById('det-title').innerText = p.title;
+      document.getElementById('det-carousel').innerHTML = p.images.map(s => `<img src="${s}" alt="${p.title}">`).join('');
+      document.getElementById('det-img-counter').innerText = `1 / ${p.images.length}`;
+      document.getElementById('det-badges').innerHTML = `
+        <span class="badge badge-info">${p.purpose}</span>
+        <span class="badge badge-muted">${p.category === 'HOME' ? 'House' : (p.category === 'SHOP' ? 'Shop' : 'Room')}</span>
+        <span class="badge badge-muted">${p.config}</span>
+      `;
+      document.getElementById('det-location').innerText = `📍 ${p.landmark}`;
+      document.getElementById('det-price').innerHTML = `₹${finalPrice.toLocaleString('en-IN')} <span style="font-size:0.8rem; color:var(--muted);">${isLease ? '/ lease' : '/ month'}</span>`;
+      document.getElementById('det-deposit').innerText = `₹${p.deposit.toLocaleString('en-IN')}`;
+      document.getElementById('det-facilities').innerHTML = p.facilities.map(f => `<span class="card-spec-pill">${f}</span>`).join('');
+      document.getElementById('det-rules').innerText = p.rules || 'Standard rental/lease agreement applies.';
+
+      const cleanPhone = p.contact.phone.replace(/[^0-9]/g, '');
+      document.getElementById('det-call').href = `tel:${p.contact.phone}`;
+      document.getElementById('det-wa').href = `https://wa.me/${cleanPhone}`;
+      document.getElementById('det-email').href = `mailto:${p.contact.email}`;
+      const webEl = document.getElementById('det-web');
+      if (p.website) { webEl.href = p.website; webEl.style.display = 'inline-flex'; }
+      else { webEl.style.display = 'none'; }
+
+      document.getElementById('det-map').src = `https://maps.google.com/maps?q=${encodeURIComponent(p.landmark + ', Tamil Nadu')}&output=embed`;
+      openModal('modal-pg-details');
+    }
+
+    function scrollDetailCarousel(dir) {
+      const track = document.getElementById('det-carousel');
+      const imgs = track.querySelectorAll('img').length;
+      const w = track.clientWidth;
+      const nextIdx = Math.max(0, Math.min(imgs - 1, Math.round(track.scrollLeft / w) + dir));
+      track.scrollTo({ left: nextIdx * w, behavior: 'smooth' });
+      document.getElementById('det-img-counter').innerText = `${nextIdx + 1} / ${imgs}`;
+    }
+
+    function startBookingFlow() {
+      closeModal('modal-pg-details');
+      if (!currentSession) {
+        showAlert('Please sign in as a Tenant / Lessee to complete your booking.', 'Sign In Required');
+        navigateTo('auth-user');
+        return;
+      }
+      const p = properties.find(x => x.id === activeDetailId);
+      const finalPrice = p.discountPct ? Math.round(p.rent * (1 - p.discountPct / 100)) : p.rent;
+      document.getElementById('bk-summary').innerHTML = `<b>${p.title}</b><br>${p.config} (${p.purpose}) · Booking Amount: <b>₹${finalPrice.toLocaleString('en-IN')}</b> · ₹0 Brokerage`;
+      document.getElementById('bk-pay-amt').innerText = `₹${finalPrice.toLocaleString('en-IN')}`;
+      document.getElementById('bk-email').value = currentSession.email;
+      document.getElementById('bk-name').value = currentSession.name || '';
+      openModal('modal-booking');
+    }
+
+    /* ================= PAYMENT GATEWAY (RAZORPAY + DEMO) ================= */
+    async function initiatePayment(type) {
+      try {
+        let body = { type };
+        if (type === 'BOOKING') {
+          const name = document.getElementById('bk-name').value.trim();
+          const phone = document.getElementById('bk-phone').value.trim();
+          if (!name || !phone) { showAlert('Please enter your Full Name and 10-digit Mobile Number.'); return; }
+          body.propertyId = activeDetailId;
+        } else {
+          body.listingPlan = selectedListingPlan;
+          body.featuredPlan = selectedFeaturedPlan;
+        }
+
+        const order = await api('/api/payments/create-order', { method: 'POST', body: JSON.stringify(body) });
+        currentOrderPayload = { type, order };
+        if (type === 'BOOKING') closeModal('modal-booking');
+
+        if (order.mode === 'free') {
+          await verifyAndFinalizePayment(order.orderId, 'free_launch_offer', 'free', true);
+        } else if (order.mode === 'razorpay' && window.Razorpay) {
+          const rzp = new window.Razorpay({
+            key: order.keyId,
+            amount: Math.round(order.amountInr * 100),
+            currency: 'INR',
+            name: 'StayHub TN',
+            description: order.description,
+            order_id: order.orderId,
+            handler: async function (resp) {
+              await verifyAndFinalizePayment(resp.razorpay_order_id, resp.razorpay_payment_id, resp.razorpay_signature);
+            },
+            prefill: { email: currentSession?.email || '' },
+            theme: { color: '#4f46e5' }
+          });
+          rzp.open();
+        } else {
+          document.getElementById('pg-desc').innerText = order.description;
+          document.getElementById('pg-amount').innerText = `₹${order.amountInr.toLocaleString('en-IN')}`;
+          openModal('modal-payment-gateway');
+        }
+      } catch (err) {
+        showAlert(err.message, 'Payment Error');
+      }
+    }
+
+    function selectPgMethod(btn) {
+      document.querySelectorAll('.pg-method-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function completeDemoPayment() {
+      closeModal('modal-payment-gateway');
+      await verifyAndFinalizePayment(currentOrderPayload.order.orderId, `pay_demo_${Date.now()}`, 'demo_sig');
+    }
+
+    async function verifyAndFinalizePayment(orderId, paymentId, signature, isFree = false) {
+      try {
+        const type = currentOrderPayload.type;
+        const payload = { type, orderId, paymentId, signature, isFree };
+
+        if (type === 'BOOKING') {
+          payload.bookingData = {
+            propertyId: activeDetailId,
+            guestName: document.getElementById('bk-name').value.trim(),
+            guestPhone: document.getElementById('bk-phone').value.trim(),
+            hometown: document.getElementById('bk-hometown').value.trim(),
+            purpose: document.getElementById('bk-purpose').value,
+            notes: document.getElementById('bk-notes').value.trim()
+          };
+        } else {
+          payload.propertyData = pendingOwnerProp;
+        }
+
+        const res = await api('/api/payments/verify', { method: 'POST', body: JSON.stringify(payload) });
+
+        if (type === 'BOOKING') {
+          showAlert(`Booking Confirmed! (ID: ${res.bookingCode})\n\nOfficial Online Booking Proof saved to database:\n${res.propertyTitle}\nAmount Held in Escrow: ₹${res.amount.toLocaleString('en-IN')}\nBrokerage Fee: ₹0`, 'Booking Confirmed');
+        } else {
+          pendingOwnerProp = null;
+          closeModal('modal-owner-add-pg');
+          renderOwnerDashboard();
+          showAlert('Payment verified & property submitted to SQLite for Admin Approval!', 'Listing Submitted');
+        }
+      } catch (err) {
+        showAlert(err.message, 'Verification Failed');
+      }
+    }
+
+    let userBookingsCache = [];
+
+    async function loadUserBookings() {
+      if (!currentSession) return;
+      try {
+        const data = await api('/api/bookings/mine');
+        userBookingsCache = data.bookings || [];
+        const tbody = document.getElementById('user-bookings-tbody');
+        tbody.innerHTML = userBookingsCache.length ? userBookingsCache.map((b, idx) => `
+          <tr>
+            <td><b>${b.booking_code}</b></td>
+            <td>${b.property_title}</td>
+            <td>₹${Number(b.amount).toLocaleString('en-IN')}</td>
+            <td><span class="badge badge-success">${b.payment_status}</span></td>
+            <td><span class="badge ${b.escrow_status === 'RELEASED_TO_OWNER' ? 'badge-success' : 'badge-warning'}">${b.escrow_status}</span></td>
+            <td>${(b.created_at || '').slice(0, 10)}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="openBookingProofModal(${idx})">View Proof</button></td>
+          </tr>
+        `).join('') : `<tr><td colspan="7" style="text-align:center; padding:24px;">No bookings yet.</td></tr>`;
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function openBookingProofModal(idx) {
+      const b = userBookingsCache[idx];
+      if (!b) return;
+      document.getElementById('proof-body').innerHTML = `
+        <div style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="font-size:0.75rem; color:var(--primary); font-weight:700;">STAYHUB TN VERIFIED RESERVATION</div>
+          <div style="font-size:1.15rem; font-weight:800;">Booking ID: ${b.booking_code}</div>
+        </div>
+        <div><b>Property:</b> ${b.property_title}</div>
+        <div><b>Guest / Lessee:</b> ${b.guest_name} (${b.guest_phone || 'N/A'})</div>
+        <div><b>Email:</b> ${b.user_email}</div>
+        <div><b>Purpose:</b> ${b.purpose || 'Rent / Lease'}</div>
+        <div><b>Amount Paid:</b> ₹${Number(b.amount).toLocaleString('en-IN')} (₹0 Brokerage)</div>
+        <div><b>Payment Ref:</b> ${b.razorpay_payment_id || b.razorpay_order_id}</div>
+        <div><b>Escrow Status:</b> <span class="badge badge-warning">${b.escrow_status}</span></div>
+        <div style="margin-top:10px; font-size:0.78rem; color:var(--muted);">Present this Official Online Booking Proof to the property owner during key handover / check-in.</div>
+      `;
+      openModal('modal-booking-proof');
+    }
+
+    /* ================= FEEDBACK LOGIC ================= */
+    function selectFbRating(r, btn) {
+      selectedFbRating = r;
+      document.querySelectorAll('#fb-star-pills .star-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function filterFeedbacks(f, btn) {
+      activeFbFilter = f;
+      document.querySelectorAll('#fb-filter-chips .star-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFeedbackPage();
+    }
+
+    async function loadFeedbacks() {
+      try {
+        const data = await api('/api/feedbacks');
+        feedbacks = data.feedbacks || [];
+        renderHome();
+        renderFeedbackPage();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function submitFeedback() {
+      const name = document.getElementById('fb-name').value.trim();
+      const role = document.getElementById('fb-role').value;
+      const prop = document.getElementById('fb-property').value.trim() || 'StayHub TN Property';
+      const msg = document.getElementById('fb-message').value.trim();
+      const ok = document.getElementById('fb-confirm').checked;
+      if (!name || !msg || !ok) { showAlert('Please enter your name, review message, and confirm your genuine experience.'); return; }
+      try {
+        await api('/api/feedbacks', { method: 'POST', body: JSON.stringify({ user: name, property: prop, role, rating: selectedFbRating, comment: msg }) });
+        document.getElementById('fb-message').value = '';
+        await loadFeedbacks();
+        showAlert('Thank you! Your verified review has been saved.', 'Review Posted');
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function renderFeedbackPage() {
+      const avg = feedbacks.length ? (feedbacks.reduce((s, f) => s + f.rating, 0) / feedbacks.length).toFixed(1) : '5.0';
+      document.getElementById('fb-avg-score').innerText = avg;
+      document.getElementById('fb-total-count').innerText = feedbacks.length;
+
+      const list = activeFbFilter === 'ALL' ? feedbacks : feedbacks.filter(f => f.rating === activeFbFilter);
+      document.getElementById('fb-feed-list').innerHTML = list.map(f => `
+        <div class="exp-card">
+          <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
+            <div class="avatar-circle">${f.user.charAt(0).toUpperCase()}</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <b>${f.user}</b>
+                <span class="badge badge-success">Verified Resident</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--muted);">${f.property} · ${f.date}</div>
+            </div>
+          </div>
+          <div style="color:var(--accent); font-weight:700; font-size:0.86rem; margin-bottom:4px;">${'★'.repeat(f.rating)} (${f.rating}.0)</div>
+          <p style="font-size:0.88rem;">${f.comment}</p>
+        </div>
+      `).join('');
+    }
+
+    /* ================= AUTH LOGIC ================= */
+    function setAuthMode(who, mode) {
+      authModes[who] = mode;
+      document.getElementById(`${who}-seg-in`).classList.toggle('active', mode === 'signin');
+      document.getElementById(`${who}-seg-up`).classList.toggle('active', mode === 'signup');
+      document.getElementById(`${who}-auth-submit-btn`).innerText =
+        who === 'user' ? (mode === 'signin' ? 'Sign In' : 'Create Account') : (mode === 'signin' ? 'Sign in to Owner Dashboard' : 'Create Owner Account');
+    }
+
+    async function loginWithGoogle(role) {
+      try {
+        const res = await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ role }) });
+        localStorage.setItem(TOKEN_KEY, res.token);
+        currentSession = res.user;
+        renderHeaderActions();
+        navigateTo(role === 'OWNER' ? 'owner-dashboard' : 'listings');
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function submitAuth(role) {
+      const prefix = role === 'OWNER' ? 'owner' : 'user';
+      const email = document.getElementById(`${prefix}-auth-email`).value.trim();
+      const password = document.getElementById(`${prefix}-auth-pass`).value;
+      const terms = document.getElementById(`${prefix}-auth-terms`).checked;
+      if (!terms) { showAlert('Please accept the Terms of Service to continue.'); return; }
+
+      try {
+        const mode = authModes[prefix];
+        const endpoint = mode === 'signup' ? '/api/auth/register' : '/api/auth/login';
+        const res = await api(endpoint, { method: 'POST', body: JSON.stringify({ email, password, role }) });
+        localStorage.setItem(TOKEN_KEY, res.token);
+        currentSession = res.user;
+        renderHeaderActions();
+        navigateTo(res.user.role === 'OWNER' ? 'owner-dashboard' : (res.user.role === 'ADMIN' ? 'admin-dashboard' : 'listings'));
+      } catch (err) {
+        showAlert(err.message, 'Authentication Error');
+      }
+    }
+
+    async function submitAdminLogin() {
+      const email = document.getElementById('adm-email').value.trim();
+      const password = document.getElementById('adm-pass').value;
+      try {
+        const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+        if (res.user.role !== 'ADMIN') { showAlert('This account does not have Master Admin privileges.', 'Access Denied'); return; }
+        localStorage.setItem(TOKEN_KEY, res.token);
+        currentSession = res.user;
+        closeModal('modal-admin-login');
+        renderHeaderActions();
+        navigateTo('admin-dashboard');
+      } catch (err) {
+        showAlert(err.message, 'Access Denied');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      currentSession = null;
+      renderHeaderActions();
+      navigateTo('home');
+    }
+
+    /* ================= OWNER DASHBOARD & ADD/EDIT ================= */
+    let ownerPropertiesCache = [];
+
+    async function renderOwnerDashboard() {
+      if (!currentSession || (currentSession.role !== 'OWNER' && currentSession.role !== 'ADMIN')) { navigateTo('auth-owner'); return; }
+      try {
+        const data = await api('/api/owner/properties');
+        const mine = data.properties || [];
+        ownerPropertiesCache = mine;
+
+        const notifArea = document.getElementById('owner-notifications-area');
+        const hiddenNotes = mine.filter(p => p.hiddenByAdmin && p.hideReason);
+        notifArea.innerHTML = hiddenNotes.map(p => `
+          <div class="notif-card warning">
+            ⚠️ <b>Moderation Notice for "${p.title}":</b> ${p.hideReason}
+          </div>
+        `).join('');
+
+        const tbody = document.getElementById('owner-listings-tbody');
+        if (mine.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px;">No properties listed yet under <b>${currentSession.email}</b>. Click "+ Post New Property" above.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = mine.map(p => `
+          <tr>
+            <td><b>${p.title}</b><br><small style="color:var(--muted);">${p.category} · ${p.config}</small></td>
+            <td><span class="badge badge-info">${p.purpose}</span></td>
+            <td>${p.landmark}</td>
+            <td>₹${p.rent.toLocaleString('en-IN')}<br><small style="color:var(--muted);">Dep: ₹${p.deposit.toLocaleString('en-IN')}</small></td>
+            <td><b>${p.listingPlan.duration || '1 Month'}</b><br><small style="color:var(--accent-dark);">${p.featuredPlan.duration || 'Standard'}</small></td>
+            <td><span class="badge ${p.hiddenByAdmin ? 'badge-danger' : (p.status === 'APPROVED' ? 'badge-success' : 'badge-warning')}">${p.hiddenByAdmin ? 'HIDDEN' : p.status}</span></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, ownerPropertiesCache)">Preview</button>
+              <button class="btn btn-outline btn-sm" onclick="openOwnerEditModal(${p.id})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteOwnerProperty(${p.id})">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function deleteOwnerProperty(id) {
+      try {
+        await api(`/api/properties/${id}`, { method: 'DELETE' });
+        renderOwnerDashboard();
+        loadProperties();
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    function selectOwnerCategory(cat, el) {
+      selectedOwnerCat = cat;
+      document.querySelectorAll('#op-cat-cards .select-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function updateOwnerPaymentSummary() {
+      const total = Number(selectedListingPlan.price || 0) + Number(selectedFeaturedPlan.price || 0);
+      const el = document.getElementById('op-pay-breakdown');
+      if (el) {
+        el.innerHTML = `${selectedListingPlan.duration} (₹${selectedListingPlan.price}) + ${selectedFeaturedPlan.duration} (₹${selectedFeaturedPlan.price}) = <b>Total Payable: ₹${total}</b>`;
+      }
+    }
+
+    function selectListingPlan(dur, price, el) {
+      selectedListingPlan = { duration: dur, price };
+      document.querySelectorAll('#op-listing-plans .select-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      updateOwnerPaymentSummary();
+    }
+
+    function selectFeaturedPlan(dur, price, el) {
+      selectedFeaturedPlan = { duration: dur, price };
+      document.querySelectorAll('#op-featured-plans .select-card').forEach(c => c.classList.remove('selected-feat'));
+      el.classList.add('selected-feat');
+      updateOwnerPaymentSummary();
+    }
+
+    function handleOwnerImageUpload(ev) {
+      uploadedImages = [];
+      const grid = document.getElementById('op-thumb-grid');
+      grid.innerHTML = '';
+      Array.from(ev.target.files).slice(0, 3).forEach(file => {
+        const r = new FileReader();
+        r.onload = e => {
+          uploadedImages.push(e.target.result);
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          grid.appendChild(img);
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function openOwnerAddModal() {
+      editingOwnerId = null;
+      uploadedImages = [];
+      document.getElementById('owner-modal-title').innerText = 'Post House, Commercial Shop, or Room';
+      document.getElementById('op-thumb-grid').innerHTML = '';
+      document.getElementById('op-title').value = '';
+      document.getElementById('op-email').value = currentSession.email;
+      document.getElementById('op-plan-section').style.display = 'block';
+      document.getElementById('op-feat-section').style.display = 'block';
+      document.getElementById('op-payment-summary').style.display = 'block';
+      updateOwnerPaymentSummary();
+      openModal('modal-owner-add-pg');
+    }
+
+    function openOwnerEditModal(id) {
+      const p = ownerPropertiesCache.find(x => x.id === id);
+      if (!p) return;
+      editingOwnerId = id;
+      uploadedImages = [];
+      document.getElementById('owner-modal-title').innerText = 'Edit Listing (Free Update — Enters Pending Review)';
+      document.getElementById('op-title').value = p.title;
+      document.getElementById('op-purpose').value = p.purpose;
+      document.getElementById('op-config').value = p.config;
+      document.getElementById('op-landmark').value = p.landmark;
+      document.getElementById('op-audience').value = p.audience;
+      document.getElementById('op-rent').value = p.rent;
+      document.getElementById('op-deposit').value = p.deposit;
+      document.getElementById('op-rules').value = p.rules;
+      document.getElementById('op-phone').value = p.contact.phone;
+      document.getElementById('op-email').value = p.contact.email;
+      document.getElementById('op-website').value = p.website || '';
+      document.getElementById('op-plan-section').style.display = 'none';
+      document.getElementById('op-feat-section').style.display = 'none';
+      openModal('modal-owner-add-pg');
+    }
+
+    async function submitOwnerProperty() {
+      if (!document.getElementById('op-terms-check').checked) { showAlert('Please accept the Property Owner Terms & Conditions.'); return; }
+      const title = document.getElementById('op-title').value.trim();
+      const rent = parseFloat(document.getElementById('op-rent').value);
+      const phone = document.getElementById('op-phone').value.trim();
+      const landmark = document.getElementById('op-landmark').value.trim() || 'Chennai, Tamil Nadu';
+      if (!title || !rent || !phone) { showAlert('Please enter Property Title, Rent/Lease Amount, and Contact Phone.'); return; }
+
+      const facs = Array.from(document.querySelectorAll('.op-fac:checked')).map(c => c.value);
+      const payload = {
+        title,
+        purpose: document.getElementById('op-purpose').value,
+        category: selectedOwnerCat,
+        config: document.getElementById('op-config').value,
+        landmark,
+        audience: document.getElementById('op-audience').value || 'Families, Professionals & Businesses',
+        rent,
+        deposit: parseFloat(document.getElementById('op-deposit').value) || 0,
+        website: document.getElementById('op-website').value,
+        images: uploadedImages,
+        facilities: facs,
+        rules: document.getElementById('op-rules').value,
+        contact: { phone, email: document.getElementById('op-email').value || currentSession.email },
+        listingPlan: { ...selectedListingPlan },
+        featuredPlan: { ...selectedFeaturedPlan }
+      };
+
+      if (editingOwnerId) {
+        try {
+          await api(`/api/properties/${editingOwnerId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          closeModal('modal-owner-add-pg');
+          renderOwnerDashboard();
+          loadProperties();
+          showAlert('Listing updated and moved to Pending Review.', 'Updated');
+        } catch (err) {
+          showAlert(err.message);
+        }
+        return;
+      }
+
+      pendingOwnerProp = payload;
+      initiatePayment('OWNER_LISTING');
+    }
+
+    /* ================= ADMIN CONSOLE LOGIC ================= */
+    let adminPropsCache = [];
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`admin-tab-${tab}`).style.display = 'block';
+      btn.classList.add('active');
+    }
+
+    async function renderAdminDashboard() {
+      if (!currentSession || currentSession.role !== 'ADMIN') { openModal('modal-admin-login'); return; }
+      try {
+        const data = await api('/api/admin/overview');
+        const allProps = data.properties || [];
+        adminPropsCache = allProps;
+        const bookings = data.bookings || [];
+
+        const pending = allProps.filter(p => p.status === 'PENDING');
+        document.getElementById('admin-pending-tbody').innerHTML = pending.length ? pending.map(p => `
+          <tr>
+            <td><b>${p.title}</b></td>
+            <td>${p.category} · ${p.purpose}</td>
+            <td>${p.landmark}</td>
+            <td>₹${p.rent.toLocaleString('en-IN')}</td>
+            <td>${p.ownerId}</td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, adminPropsCache)">Preview</button>
+              <button class="btn btn-success btn-sm" onclick="adminSetStatus(${p.id}, 'APPROVED')">Approve</button>
+              <button class="btn btn-danger btn-sm" onclick="adminSetStatus(${p.id}, 'REJECTED')">Reject</button>
+            </td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center; padding:24px;">No pending approvals.</td></tr>`;
+
+        document.getElementById('admin-all-tbody').innerHTML = allProps.map(p => `
+          <tr>
+            <td><b>${p.title}</b></td>
+            <td>${p.category} (${p.purpose})</td>
+            <td>${p.landmark}</td>
+            <td><span class="badge ${p.status === 'APPROVED' ? 'badge-success' : (p.status === 'PENDING' ? 'badge-warning' : 'badge-danger')}">${p.status}</span></td>
+            <td><span class="badge ${p.hiddenByAdmin ? 'badge-danger' : 'badge-success'}">${p.hiddenByAdmin ? 'HIDDEN' : 'VISIBLE'}</span></td>
+            <td>
+              ${p.hiddenByAdmin
+                ? `<button class="btn btn-success btn-sm" onclick="adminUnhide(${p.id})">Restore</button>`
+                : `<button class="btn btn-danger btn-sm" onclick="openAdminHideModal(${p.id})">Hide w/ Reason</button>`}
+              <button class="btn btn-outline btn-sm" onclick="openDetailModal(${p.id}, adminPropsCache)">Spec</button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('admin-plans-tbody').innerHTML = allProps.map(p => {
+          const lp = p.listingPlan.price ?? 0;
+          const fp = p.featuredPlan.price ?? 0;
+          return `
+          <tr>
+            <td><b>${p.title}</b></td>
+            <td>${p.listingPlan.duration || '1 Month'} (₹${lp})</td>
+            <td>${p.featuredPlan.duration || 'Standard'} (₹${fp})</td>
+            <td><b>₹${(lp + fp).toLocaleString('en-IN')}</b></td>
+            <td>${p.contact.phone}</td>
+            <td>${p.website ? `<a href="${p.website}" target="_blank">Visit</a>` : '—'}</td>
+          </tr>
+        `;
+        }).join('');
+
+        document.getElementById('admin-escrow-tbody').innerHTML = bookings.map(b => `
+          <tr>
+            <td><b>${b.booking_code}</b></td>
+            <td>${b.property_title}</td>
+            <td>${b.user_email}</td>
+            <td>₹${Number(b.amount).toLocaleString('en-IN')}</td>
+            <td><code style="font-size:0.75rem;">${b.razorpay_order_id || '—'}</code></td>
+            <td><code style="font-size:0.75rem;">${b.razorpay_payment_id || '—'}</code></td>
+            <td><span class="badge badge-success">${b.payment_status}</span></td>
+            <td><span class="badge ${b.escrow_status === 'RELEASED_TO_OWNER' ? 'badge-success' : 'badge-warning'}">${b.escrow_status}</span></td>
+            <td>${b.escrow_status === 'HELD_IN_ESCROW'
+              ? `<button class="btn btn-primary btn-sm" onclick="adminReleaseEscrow(${b.id})">Release Payout</button>`
+              : 'Disbursed'}</td>
+          </tr>
+        `).join('');
+
+        const fbs = data.feedbacks || [];
+        const userFbs = fbs.filter(f => (f.role || 'USER') === 'USER');
+        const ownerFbs = fbs.filter(f => f.role === 'OWNER');
+        document.getElementById('admin-user-fb-tbody').innerHTML = userFbs.length
+          ? userFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('')
+          : '<tr><td colspan="4" style="text-align:center; padding:16px;">No user feedbacks yet.</td></tr>';
+        document.getElementById('admin-owner-fb-tbody').innerHTML = ownerFbs.length
+          ? ownerFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('')
+          : '<tr><td colspan="4" style="text-align:center; padding:16px;">No owner feedbacks yet.</td></tr>';
+      } catch (err) {
+        showAlert(err.message);
+      }
+    }
+
+    async function adminSetStatus(id, status) {
+      await api(`/api/admin/properties/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      await renderAdminDashboard();
+      await loadProperties();
+      showAlert(`Listing marked as ${status}.`);
+    }
+
+    function openAdminHideModal(id) {
+      pendingHideId = id;
+      document.getElementById('adm-hide-reason-input').value = '';
+      openModal('modal-admin-hide-reason');
+    }
+
+    async function confirmAdminHide() {
+      const hideReason = document.getElementById('adm-hide-reason-input').value.trim() || 'Hidden by platform moderator.';
+      await api(`/api/admin/properties/${pendingHideId}/visibility`, { method: 'PATCH', body: JSON.stringify({ hiddenByAdmin: true, hideReason }) });
+      closeModal('modal-admin-hide-reason');
+      await renderAdminDashboard();
+      await loadProperties();
+    }
+
+    async function adminUnhide(id) {
+      await api(`/api/admin/properties/${id}/visibility`, { method: 'PATCH', body: JSON.stringify({ hiddenByAdmin: false, hideReason: '' }) });
+      await renderAdminDashboard();
+      await loadProperties();
+    }
+
+    async function adminReleaseEscrow(id) {
+      await api(`/api/admin/bookings/${id}/release`, { method: 'PATCH' });
+      await renderAdminDashboard();
+      showAlert('Escrow payout released to property owner.');
+    }
+
+    // Initialize App
+    async function init() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) {
+        try {
+          const me = await api('/api/auth/me');
+          currentSession = me.user;
+        } catch {
+          localStorage.removeItem(TOKEN_KEY);
+        }
+      }
+      renderHeaderActions();
+      await Promise.all([loadProperties(), loadFeedbacks()]);
+    }
+    init();
+  </script>
+</body>
+</html>

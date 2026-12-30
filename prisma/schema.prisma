@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("USER") // USER | OWNER | ADMIN
+  phone        String   @default("")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Property {
+  id               Int      @id @default(autoincrement())
+  title            String
+  purpose          String   // RENT | LEASE
+  category         String   // HOME | SHOP | ROOM
+  config           String
+  landmark         String
+  city             String
+  lat              Float    @default(13.0827)
+  lng              Float    @default(80.2707)
+  audience         String   @default("")
+  rent             Float
+  deposit          Float    @default(0)
+  discountPct      Int      @default(0) @map("discount_pct")
+  website          String   @default("")
+  imagesJson       String   @map("images_json")
+  facilitiesJson   String   @map("facilities_json")
+  rules            String   @default("")
+  contactPhone     String   @map("contact_phone")
+  contactEmail     String   @map("contact_email")
+  status           String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  hiddenByAdmin    Boolean  @default(false) @map("hidden_by_admin")
+  hideReason       String   @default("") @map("hide_reason")
+  isFeatured       Boolean  @default(false) @map("is_featured")
+  ownerEmail       String   @map("owner_email")
+  rating           Float    @default(4.8)
+  reviewSnippet    String   @default("") @map("review_snippet")
+  listingPlanJson  String   @map("listing_plan_json")
+  featuredPlanJson String   @map("featured_plan_json")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("properties")
+}
+
+model Booking {
+  id                Int      @id @default(autoincrement())
+  bookingCode       String   @unique @map("booking_code")
+  propertyId        Int      @map("property_id")
+  propertyTitle     String   @map("property_title")
+  userEmail         String   @map("user_email")
+  guestName         String   @map("guest_name")
+  guestPhone        String   @map("guest_phone")
+  hometown          String   @default("")
+  purpose           String   @default("")
+  notes             String   @default("")
+  amount            Float
+  razorpayOrderId   String   @default("") @map("razorpay_order_id")
+  razorpayPaymentId String   @default("") @map("razorpay_payment_id")
+  paymentStatus     String   @default("PAID") @map("payment_status")
+  escrowStatus      String   @default("HELD_IN_ESCROW") @map("escrow_status")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@map("bookings")
+}
+
+model Feedback {
+  id           Int      @id @default(autoincrement())
+  userName     String   @map("user_name")
+  propertyName String   @map("property_name")
+  role         String   @default("USER") // USER | OWNER
+  rating       Int
+  comment      String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("feedbacks")
+}
