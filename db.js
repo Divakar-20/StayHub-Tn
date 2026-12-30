@@ -148,7 +148,39 @@ function getSeedData() {
       contact_phone: '+919988776655', contact_email: 'trichy_owner@stayhub.in', status: 'PENDING',
       hidden_by_admin: false, hide_reason: '', is_featured: false, owner_email: 'owner@stayhub.in',
       rating: 4.4, review_snippet: 'Corner visibility with wide frontage.',
-      listing_plan_json: JSON.stringify({ duration: '1 Month Plan', price: 499 }),
+      listing_plan_json: JSON.stringify({ duration: '1 Month Plan', price: 0 }),
+      featured_plan_json: JSON.stringify({ duration: 'Standard', price: 0 })
+    },
+    {
+      title: 'Katpadi Main Road Showroom & Office Lease', purpose: 'LEASE', category: 'SHOP', config: 'Commercial Shop',
+      landmark: 'Katpadi, Vellore', city: 'Vellore', lat: 12.9698, lng: 79.1459, audience: 'Showrooms, Clinics & Coaching Centers',
+      rent: 850000, deposit: 100000, discount_pct: 0, website: '',
+      images_json: JSON.stringify([
+        'https://images.unsplash.com/photo-1582037928769-181f2644ecb7?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80'
+      ]),
+      facilities_json: JSON.stringify(['Prime Road Facing', '3-Phase Power', 'Covered Parking', 'CCTV Security']),
+      rules: '• 5 Years commercial lease\n• Ground + Mezzanine floor included',
+      contact_phone: '+919842211009', contact_email: 'vellore_spaces@stayhub.in', status: 'APPROVED',
+      hidden_by_admin: false, hide_reason: '', is_featured: false, owner_email: 'owner@stayhub.in',
+      rating: 4.7, review_snippet: 'High-visibility commercial space near VIT & railway junction.',
+      listing_plan_json: JSON.stringify({ duration: '3 Months Plan', price: 9 }),
+      featured_plan_json: JSON.stringify({ duration: '1 Week Featured', price: 19 })
+    },
+    {
+      title: 'Perundurai Road Shared & Single AC Rooms', purpose: 'RENT', category: 'ROOM', config: 'Shared Room',
+      landmark: 'Sampath Nagar, Erode', city: 'Erode', lat: 11.3410, lng: 77.7172, audience: 'Students & Working Professionals',
+      rent: 6000, deposit: 12000, discount_pct: 10, website: '',
+      images_json: JSON.stringify([
+        'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80'
+      ]),
+      facilities_json: JSON.stringify(['Furnished / AC', 'High-Speed WiFi', 'CCTV Security', 'Power Backup']),
+      rules: '• Biometric entry & 24/7 water\n• 1 month notice before vacating',
+      contact_phone: '+919790112233', contact_email: 'erode_rooms@stayhub.in', status: 'APPROVED',
+      hidden_by_admin: false, hide_reason: '', is_featured: false, owner_email: 'owner@stayhub.in',
+      rating: 4.6, review_snippet: 'Safe, clean rooms with uninterrupted Wi-Fi and parking.',
+      listing_plan_json: JSON.stringify({ duration: '1 Month Plan', price: 0 }),
       featured_plan_json: JSON.stringify({ duration: 'Standard', price: 0 })
     }
   ];

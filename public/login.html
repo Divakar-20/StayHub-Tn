@@ -26,7 +26,13 @@
         <button class="btn btn-outline" style="width:100%;" onclick="googleLogin()">🌐 Continue with Google</button>
         <div class="auth-divider">or with email</div>
         <div class="form-group"><label>Email address</label><input type="email" id="auth-email" value="tenant@gmail.com"></div>
-        <div class="form-group"><label>Password</label><input type="password" id="auth-pass" value="tenant123"></div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-with-btn">
+            <input type="password" id="auth-pass" value="tenant123">
+            <button type="button" class="btn btn-outline btn-sm" onclick="togglePass('auth-pass', this)">👁️</button>
+          </div>
+        </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted); margin-bottom:14px; cursor:pointer;">
           <input type="checkbox" id="auth-terms" checked>
           <span>I agree to the <a href="/terms" target="_blank" style="color:var(--primary);">Terms of Service</a> &amp; <a href="/privacy" target="_blank" style="color:var(--primary);">Privacy Policy</a></span>
@@ -42,6 +48,7 @@
   <script>
     injectLayout('login');
     let mode = 'signin';
+    function togglePass(id, btn) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; btn.innerText = el.type === 'password' ? '👁️' : '🙈'; }
     function setMode(m) {
       mode = m;
       document.getElementById('seg-in').classList.toggle('active', m === 'signin');

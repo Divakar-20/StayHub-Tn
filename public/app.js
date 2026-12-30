@@ -44,6 +44,7 @@ function injectLayout(activePage) {
           <a class="nav-tab ${activePage === 'home' ? 'active' : ''}" href="/">Home</a>
           <a class="nav-tab ${activePage === 'listings' ? 'active' : ''}" href="/listings">Listings</a>
           <a class="nav-tab ${activePage === 'saved' ? 'active' : ''}" href="/saved">Saved (<span id="saved-count">${savedIds.length}</span>)</a>
+          <a class="nav-tab ${activePage === 'bookings' ? 'active' : ''}" href="/bookings">My Bookings</a>
           <a class="nav-tab ${activePage === 'feedback' ? 'active' : ''}" href="/feedback">Feedback</a>
         </nav>
         <div class="header-actions" id="header-actions"></div>
@@ -56,30 +57,37 @@ function injectLayout(activePage) {
     footerEl.innerHTML = `
       <div class="footer-grid">
         <div class="footer-col">
-          <h4>🏡 StayHub TN</h4>
-          <p style="font-size:0.84rem; line-height:1.6;">Direct marketplace for House, Commercial Shop &amp; Room Rentals and Leases across Tamil Nadu.</p>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <img src="/dga-logo.jpg" alt="DGA" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #fcd34d;">
+            <h4 style="margin:0;">🏡 StayHub TN</h4>
+          </div>
+          <p style="font-size:0.84rem; line-height:1.6;">Tamil Nadu's direct marketplace for House, Commercial Shop &amp; Room Rentals and Leases with ₹0 brokerage.</p>
         </div>
         <div class="footer-col">
           <h4>Tenant &amp; Lessee</h4>
           <a href="/">Home</a>
           <a href="/listings">Browse properties</a>
           <a href="/saved">Saved properties</a>
+          <a href="/bookings">My Bookings</a>
           <a href="/feedback">Feedback</a>
           <a href="/login">Sign in or create account</a>
         </div>
         <div class="footer-col">
-          <h4>Before you book</h4>
-          <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">Verify agreement tenure, security deposit, and facilities directly with the owner.</p>
-          <a href="/listings">Compare available properties</a>
+          <h4>Property Owners</h4>
+          <a href="/owner-login">List your property</a>
+          <a href="/owner">Owner Dashboard</a>
+          <a href="/terms#owner-terms">Owner Terms &amp; Launch Offer</a>
+          <a href="/listings?near=1">Properties Near Me</a>
+        </div>
+        <div class="footer-col">
+          <h4>Before you book &amp; Legal</h4>
+          <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">Verify agreement tenure, deposit, and facilities directly with the owner.</p>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
           <a href="mailto:darkgenisisapex@gmail.com">Ask a booking question</a>
         </div>
         <div class="footer-col">
-          <h4>Legal</h4>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms of Service</a>
-        </div>
-        <div class="footer-col">
-          <h4>Support</h4>
+          <h4>Support (DGA Tech)</h4>
           <a href="mailto:darkgenisisapex@gmail.com">darkgenisisapex@gmail.com</a>
           <a href="tel:+919176287736">+91 9176287736</a>
           <span style="font-size:0.82rem; display:block; margin-bottom:7px;">Tamil Nadu, India</span>
@@ -87,15 +95,17 @@ function injectLayout(activePage) {
         </div>
       </div>
       <div class="dga-banner">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <img src="/dga-logo.jpg" alt="Dark Genesis Apex" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1.5px solid #fcd34d;">
-          <span>Product of Dark Genesis Apex</span>
-          <button id="secret-dga-admin-btn" onclick="openAdminLogin()">DGA Tech</button>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <img src="/dga-logo.jpg" alt="Dark Genesis Apex" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #fcd34d;">
+          <div>
+            <div style="font-size:0.86rem; font-weight:700; color:#fff;">Product of Dark Genesis Apex</div>
+            <button id="secret-dga-admin-btn" onclick="openAdminLogin()">DGA Tech • Master Admin Console</button>
+          </div>
         </div>
         <div class="footer-motto">"A powerful new beginning that rises to the highest level."</div>
       </div>
       <div style="text-align:center; font-size:0.8rem; color:#94a3b8;">
-        &copy; 2026 StayHub TN • Product of Dark Genesis Apex (DGA Tech)
+        &copy; 2026 StayHub TN • Product of Dark Genesis Apex (DGA Tech) • <a href="mailto:darkgenisisapex@gmail.com" style="color:#fcd34d;">darkgenisisapex@gmail.com</a>
       </div>
     `;
   }
@@ -268,6 +278,7 @@ function renderHeaderActions() {
     const dashLabel = currentSession.role === 'ADMIN' ? 'Admin Console' : 'Owner Dashboard';
     box.innerHTML = `
       <span id="header-user-tag">${currentSession.email.split('@')[0]} (${currentSession.role})</span>
+      ${currentSession.role === 'OWNER' ? '<a class="btn btn-outline btn-sm" href="/owner#owner-notifications-area" title="Owner Notifications">🔔</a>' : ''}
       <a class="btn btn-outline btn-sm" href="${dashUrl}">${dashLabel}</a>
       <button class="btn btn-danger btn-sm" onclick="logout()">Sign out</button>
     `;

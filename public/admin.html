@@ -25,6 +25,13 @@
       </div>
     </div>
 
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; margin-bottom:18px;">
+      <div class="panel-card" style="padding:14px;"><div style="font-size:0.75rem; color:var(--muted); font-weight:600;">TOTAL LISTINGS</div><div style="font-size:1.5rem; font-weight:800; color:var(--primary);" id="adm-stat-total">0</div></div>
+      <div class="panel-card" style="padding:14px;"><div style="font-size:0.75rem; color:var(--muted); font-weight:600;">PENDING APPROVALS</div><div style="font-size:1.5rem; font-weight:800; color:var(--accent);" id="adm-stat-pending">0</div></div>
+      <div class="panel-card" style="padding:14px;"><div style="font-size:0.75rem; color:var(--muted); font-weight:600;">ESCROW BOOKINGS</div><div style="font-size:1.5rem; font-weight:800; color:var(--success);" id="adm-stat-bookings">0</div></div>
+      <div class="panel-card" style="padding:14px;"><div style="font-size:0.75rem; color:var(--muted); font-weight:600;">USER &amp; OWNER FEEDBACKS</div><div style="font-size:1.5rem; font-weight:800; color:var(--text);" id="adm-stat-fbs">0</div></div>
+    </div>
+
     <div class="admin-nav">
       <button class="admin-tab-btn active" onclick="switchAdminTab('pending', this)">Pending Approvals</button>
       <button class="admin-tab-btn" onclick="switchAdminTab('all', this)">All Listings &amp; Moderation</button>
@@ -104,6 +111,10 @@
       const fbs = data.feedbacks || [];
 
       const pending = allProps.filter(p => p.status === 'PENDING');
+      document.getElementById('adm-stat-total').innerText = allProps.length;
+      document.getElementById('adm-stat-pending').innerText = pending.length;
+      document.getElementById('adm-stat-bookings').innerText = bookings.length;
+      document.getElementById('adm-stat-fbs').innerText = fbs.length;
       document.getElementById('admin-pending-tbody').innerHTML = pending.length ? pending.map(p => `
         <tr>
           <td><b>${p.title}</b></td><td>${p.category} · ${p.purpose}</td><td>${p.landmark}</td><td>₹${p.rent.toLocaleString('en-IN')}</td><td>${p.ownerId}</td>
@@ -158,6 +169,11 @@
       await restoreSession();
       if (!currentSession || currentSession.role !== 'ADMIN') { openModal('modal-admin-login'); return; }
       await loadAdminOverview();
+      const tabParam = new URLSearchParams(location.search).get('tab');
+      if (tabParam && document.getElementById(`admin-tab-${tabParam}`)) {
+        const btn = document.querySelector(`.admin-tab-btn[onclick*="'${tabParam}'"]`);
+        if (btn) switchAdminTab(tabParam, btn);
+      }
     })();
   </script>
 </body>
