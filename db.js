@@ -8,10 +8,6 @@ const useSupabase = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY && !SUPABASE_SEC
 
 const supabase = useSupabase ? createClient(SUPABASE_URL, SUPABASE_SECRET_KEY) : null;
 let sqlite = null;
-if (!useSupabase) {
-  const { DatabaseSync } = require('node:sqlite');
-  sqlite = new DatabaseSync(path.join(__dirname, 'stayhub.db'));
-}
 
 function formatProperty(row) {
   if (!row) return null;
@@ -178,6 +174,16 @@ async function initDb() {
     const { count: fCnt } = await supabase.from('feedbacks').select('*', { count: 'exact', head: true });
     if (fCnt === 0) await supabase.from('feedbacks').insert(seed.feedbacks);
     return;
+  }
+
+  if (!sqlite) {
+    try {
+      const { DatabaseSync } = require('node:sqlite');
+      const dbFile = process.env.VERCEL ? '/tmp/stayhub.db' : path.join(__dirname, 'stayhub.db');
+      sqlite = new DatabaseSync(dbFile);
+    } catch (err) {
+      throw new Error(`SQLite unavailable (${err.message}). Set SUPABASE_URL and SUPABASE_SECRET_KEY in environment variables.`);
+    }
   }
 
   sqlite.exec(`
