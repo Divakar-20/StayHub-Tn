@@ -59,16 +59,16 @@ function showAlert(msg, title = 'Notice') {
 }
 
 function buildNavLinks(activePage) {
-  const role = currentSession?.role;
-  if (role === 'ADMIN' || activePage === 'admin') {
+  if (activePage === 'admin') {
+    const tab = new URLSearchParams(location.search).get('tab') || 'pending';
     return `
-      <a class="nav-tab ${activePage === 'admin' ? 'active' : ''}" href="/admin?tab=pending">Pending &amp; Renewals</a>
-      <a class="nav-tab" href="/admin?tab=all">All Listings</a>
-      <a class="nav-tab" href="/admin?tab=escrow">Payments</a>
-      <a class="nav-tab" href="/admin?tab=feedbacks">Feedbacks</a>
+      <a class="nav-tab ${tab === 'pending' ? 'active' : ''}" href="/admin?tab=pending">Pending &amp; Renewals</a>
+      <a class="nav-tab ${tab === 'all' ? 'active' : ''}" href="/admin?tab=all">All Listings</a>
+      <a class="nav-tab ${tab === 'escrow' ? 'active' : ''}" href="/admin?tab=escrow">Payments</a>
+      <a class="nav-tab ${tab === 'feedbacks' ? 'active' : ''}" href="/admin?tab=feedbacks">Feedbacks</a>
     `;
   }
-  if (role === 'OWNER' || activePage === 'owner' || activePage === 'owner-login') {
+  if (activePage === 'owner' || activePage === 'owner-login' || (currentSession?.role === 'OWNER' && activePage === 'feedback')) {
     return `
       <a class="nav-tab ${activePage === 'owner' ? 'active' : ''}" href="/owner">Owner Dashboard</a>
       <a class="nav-tab ${activePage === 'feedback' ? 'active' : ''}" href="/feedback">Feedback</a>
