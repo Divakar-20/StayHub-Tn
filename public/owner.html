@@ -42,6 +42,15 @@
       </table>
     </div>
 
+    <div class="section-head" style="margin-top:24px;">
+      <div>
+        <h3 style="font-size:1.15rem; font-weight:800;">💬 Previous Owner &amp; Community Feedbacks</h3>
+        <p style="font-size:0.84rem;">Recent reviews from property owners and tenants on StayHub TN.</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="/feedback">Post / View All Feedback</a>
+    </div>
+    <div id="owner-feedbacks-grid" class="reviews-grid" style="margin-bottom:24px;"></div>
+
     <div class="notif-card" style="margin-bottom:16px;">
       <b>📋 Property Owner Terms &amp; Launch Offer:</b> 1-Month Listing is <b>₹0 (Free Launch Offer)</b> &amp; 3-Month Listing is <b>₹9</b>. All new or edited listings enter Pending Review until verified by Dark Genesis Apex Admin. <a href="/terms#owner-terms" target="_blank" style="color:var(--primary); font-weight:600;">Read Full Owner Terms &amp; Conditions</a>
     </div>
@@ -257,7 +266,18 @@
     (async function () {
       await restoreSession();
       if (!currentSession || (currentSession.role !== 'OWNER' && currentSession.role !== 'ADMIN')) { window.location.href = '/owner-login'; return; }
-      await loadOwnerListings();
+      const [, fbs] = await Promise.all([loadOwnerListings(), fetchPublicFeedbacks()]);
+      document.getElementById('owner-feedbacks-grid').innerHTML = fbs.slice(0, 4).map(f => `
+        <div class="review-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b>${f.user}</b>
+            <span class="badge ${f.role === 'OWNER' ? 'badge-warning' : 'badge-success'}">${f.role === 'OWNER' ? 'Owner' : 'User'}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">${f.property}</div>
+          <div style="color:var(--accent); font-weight:700; font-size:0.85rem; margin-bottom:6px;">${'★'.repeat(f.rating)} (${f.rating}.0)</div>
+          <p style="font-size:0.84rem;">"${f.comment}"</p>
+        </div>
+      `).join('');
     })();
   </script>
 </body>

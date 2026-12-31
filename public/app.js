@@ -58,7 +58,33 @@ function showAlert(msg, title = 'Notice') {
   openModal('modal-custom-alert');
 }
 
+function buildNavLinks(activePage) {
+  const role = currentSession?.role;
+  if (role === 'ADMIN' || activePage === 'admin') {
+    return `
+      <a class="nav-tab ${activePage === 'admin' ? 'active' : ''}" href="/admin?tab=pending">Pending &amp; Renewals</a>
+      <a class="nav-tab" href="/admin?tab=all">All Listings</a>
+      <a class="nav-tab" href="/admin?tab=escrow">Payments</a>
+      <a class="nav-tab" href="/admin?tab=feedbacks">Feedbacks</a>
+    `;
+  }
+  if (role === 'OWNER' || activePage === 'owner' || activePage === 'owner-login') {
+    return `
+      <a class="nav-tab ${activePage === 'owner' ? 'active' : ''}" href="/owner">Owner Dashboard</a>
+      <a class="nav-tab ${activePage === 'feedback' ? 'active' : ''}" href="/feedback">Feedback</a>
+    `;
+  }
+  return `
+    <a class="nav-tab ${activePage === 'home' ? 'active' : ''}" href="/">Home</a>
+    <a class="nav-tab ${activePage === 'listings' ? 'active' : ''}" href="/listings">Listings</a>
+    <a class="nav-tab ${activePage === 'saved' ? 'active' : ''}" href="/saved">Saved (<span id="saved-count">${savedIds.length}</span>)</a>
+    <a class="nav-tab ${activePage === 'bookings' ? 'active' : ''}" href="/bookings">My Bookings</a>
+    <a class="nav-tab ${activePage === 'feedback' ? 'active' : ''}" href="/feedback">Feedback</a>
+  `;
+}
+
 function injectLayout(activePage) {
+  window._activePage = activePage;
   const headerEl = document.getElementById('app-header');
   if (headerEl) {
     headerEl.innerHTML = `
@@ -70,13 +96,7 @@ function injectLayout(activePage) {
             <span class="brand-sub-pill"><img src="/dga-logo.jpg" alt="DGA" style="width:18px; height:18px; border-radius:50%; object-fit:cover;"> Dark Genesis Apex</span>
           </div>
         </a>
-        <nav id="user-nav">
-          <a class="nav-tab ${activePage === 'home' ? 'active' : ''}" href="/">Home</a>
-          <a class="nav-tab ${activePage === 'listings' ? 'active' : ''}" href="/listings">Listings</a>
-          <a class="nav-tab ${activePage === 'saved' ? 'active' : ''}" href="/saved">Saved (<span id="saved-count">${savedIds.length}</span>)</a>
-          <a class="nav-tab ${activePage === 'bookings' ? 'active' : ''}" href="/bookings">My Bookings</a>
-          <a class="nav-tab ${activePage === 'feedback' ? 'active' : ''}" href="/feedback">Feedback</a>
-        </nav>
+        <nav id="user-nav">${buildNavLinks(activePage)}</nav>
         <div class="header-actions" id="header-actions"></div>
       </div>
     `;
@@ -294,6 +314,8 @@ function ensureSharedModals() {
 }
 
 function renderHeaderActions() {
+  const nav = document.getElementById('user-nav');
+  if (nav && window._activePage) nav.innerHTML = buildNavLinks(window._activePage);
   const box = document.getElementById('header-actions');
   const cnt = document.getElementById('saved-count');
   if (cnt) cnt.innerText = savedIds.length;

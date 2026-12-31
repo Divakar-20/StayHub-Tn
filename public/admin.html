@@ -65,6 +65,17 @@
     </div>
 
     <div id="admin-tab-escrow" class="admin-tab-panel" style="display:none;">
+      <div class="panel-card" style="margin-bottom:20px; background:linear-gradient(135deg,#f8fafc,#eef2ff);">
+        <div style="font-weight:800; font-size:1rem; margin-bottom:10px; color:var(--primary);">🌐 Website Payment Handlings &amp; Gateway Overview</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:12px;">
+          <div><div style="font-size:0.74rem; color:var(--muted); font-weight:600;">GATEWAY MODE</div><b id="adm-pay-mode">Checking...</b></div>
+          <div><div style="font-size:0.74rem; color:var(--muted); font-weight:600;">OWNER PLAN REVENUE</div><b style="color:var(--primary);" id="adm-pay-owner-total">₹0</b></div>
+          <div><div style="font-size:0.74rem; color:var(--muted); font-weight:600;">ESCROW HELD</div><b style="color:var(--accent-dark);" id="adm-pay-escrow-held">₹0</b></div>
+          <div><div style="font-size:0.74rem; color:var(--muted); font-weight:600;">RELEASED TO OWNERS</div><b style="color:var(--success);" id="adm-pay-released">₹0</b></div>
+          <div><div style="font-size:0.74rem; color:var(--muted); font-weight:600;">PLATFORM BROKERAGE</div><b style="color:var(--success);">₹0 (Zero Fee)</b></div>
+        </div>
+      </div>
+
       <div class="table-container" style="margin-bottom:20px;">
         <div style="padding:12px 14px; font-weight:800; background:#eef2ff; color:#3730a3; border-bottom:1px solid var(--border);">🏠 Owner Listing &amp; Featured Boost Payments</div>
         <table>
@@ -84,19 +95,19 @@
 
     <div id="admin-tab-feedbacks" class="admin-tab-panel" style="display:none;">
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px;">
-        <div class="table-container">
-          <div style="padding:12px 14px; font-weight:800; background:#f8fafc; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;">
+        <div class="panel-card">
+          <div style="font-weight:800; font-size:1rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
             <span>👤 User / Tenant Feedbacks</span>
             <span class="badge badge-info" id="adm-user-fb-count">0</span>
           </div>
-          <table><thead><tr><th>User</th><th>Property</th><th>Rating</th><th>Date</th><th>Comment</th></tr></thead><tbody id="admin-user-fb-tbody"></tbody></table>
+          <div id="admin-user-fb-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
-        <div class="table-container">
-          <div style="padding:12px 14px; font-weight:800; background:#fffbeb; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;">
+        <div class="panel-card">
+          <div style="font-weight:800; font-size:1rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
             <span>🏠 Property Owner Feedbacks</span>
             <span class="badge badge-warning" id="adm-owner-fb-count">0</span>
           </div>
-          <table><thead><tr><th>Owner</th><th>Property</th><th>Rating</th><th>Date</th><th>Comment</th></tr></thead><tbody id="admin-owner-fb-tbody"></tbody></table>
+          <div id="admin-owner-fb-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </div>
     </div>
@@ -124,11 +135,19 @@
     }
 
     async function loadAdminOverview() {
-      const data = await api('/api/admin/overview');
+      const [data, health] = await Promise.all([api('/api/admin/overview'), api('/api/health').catch(() => ({ payments: 'demo' }))]);
       const allProps = data.properties || [];
       adminPropsCache = allProps;
       const bookings = data.bookings || [];
       const fbs = data.feedbacks || [];
+
+      const ownerRev = allProps.reduce((s, p) => s + Number(p.listingPlan.price ?? 0) + Number(p.featuredPlan.price ?? 0), 0);
+      const escrowHeld = bookings.filter(b => b.escrow_status === 'HELD_IN_ESCROW').reduce((s, b) => s + Number(b.amount || 0), 0);
+      const releasedTotal = bookings.filter(b => b.escrow_status === 'RELEASED_TO_OWNER').reduce((s, b) => s + Number(b.amount || 0), 0);
+      document.getElementById('adm-pay-mode').innerText = health.payments === 'razorpay' ? 'Razorpay Live/Test' : 'Demo Secure Checkout';
+      document.getElementById('adm-pay-owner-total').innerText = `₹${ownerRev.toLocaleString('en-IN')}`;
+      document.getElementById('adm-pay-escrow-held').innerText = `₹${escrowHeld.toLocaleString('en-IN')}`;
+      document.getElementById('adm-pay-released').innerText = `₹${releasedTotal.toLocaleString('en-IN')}`;
 
       const pending = allProps.filter(p => p.status === 'PENDING');
       document.getElementById('adm-stat-total').innerText = allProps.length;
@@ -191,8 +210,23 @@
       const ownerFbs = fbs.filter(f => f.role === 'OWNER');
       document.getElementById('adm-user-fb-count').innerText = userFbs.length;
       document.getElementById('adm-owner-fb-count').innerText = ownerFbs.length;
-      document.getElementById('admin-user-fb-tbody').innerHTML = userFbs.length ? userFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td>${f.date || ''}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center; padding:16px;">No user feedbacks yet.</td></tr>';
-      document.getElementById('admin-owner-fb-tbody').innerHTML = ownerFbs.length ? ownerFbs.map(f => `<tr><td><b>${f.user}</b></td><td>${f.property}</td><td>★ ${f.rating}</td><td>${f.date || ''}</td><td style="white-space:normal; max-width:240px;">${f.comment}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center; padding:16px;">No owner feedbacks yet.</td></tr>';
+      const renderFbCard = f => `
+        <div class="exp-card" style="margin-bottom:0;">
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
+            <div class="avatar-circle">${f.user.charAt(0).toUpperCase()}</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <b>${f.user}</b>
+                <span style="color:var(--accent); font-weight:700; font-size:0.84rem;">${'★'.repeat(f.rating)} (${f.rating}.0)</span>
+              </div>
+              <div style="font-size:0.76rem; color:var(--muted);">${f.property} · ${f.date || ''}</div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text); line-height:1.5;">${f.comment}</p>
+        </div>
+      `;
+      document.getElementById('admin-user-fb-list').innerHTML = userFbs.length ? userFbs.map(renderFbCard).join('') : '<p style="color:var(--muted); font-size:0.86rem;">No user feedbacks yet.</p>';
+      document.getElementById('admin-owner-fb-list').innerHTML = ownerFbs.length ? ownerFbs.map(renderFbCard).join('') : '<p style="color:var(--muted); font-size:0.86rem;">No owner feedbacks yet.</p>';
     }
 
     async function adminSetStatus(id, status) { await api(`/api/admin/properties/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadAdminOverview(); showAlert(`Listing marked as ${status}.`); }
