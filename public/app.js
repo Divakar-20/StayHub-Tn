@@ -118,24 +118,30 @@ function injectLayout(activePage) {
         </div>
         <div class="footer-col">
           <h4>Support (DGA Tech)</h4>
-          <a href="mailto:darkgenisisapex@gmail.com">darkgenisisapex@gmail.com</a>
+          <a href="mailto:DarkGenisisApex@gmail.com">DarkGenisisApex@gmail.com</a>
           <a href="tel:+919176287736">+91 9176287736</a>
+          <a href="tel:+918667063662">+91 8667063662</a>
           <span style="font-size:0.82rem; display:block; margin-bottom:7px;">Tamil Nadu, India</span>
           <button class="footer-link" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Back to top</button>
         </div>
       </div>
       <div class="dga-banner">
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <img src="/dga-logo.jpg" alt="Dark Genesis Apex" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #fcd34d;">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <img src="/dga-logo.jpg" alt="Dark Genesis Apex" style="width:48px; height:48px; border-radius:12px; object-fit:cover; border:2px solid #d97706; background:#fff; padding:2px;">
           <div>
-            <div style="font-size:0.86rem; font-weight:700; color:#fff;">Product of Dark Genesis Apex</div>
-            <button id="secret-dga-admin-btn" onclick="openAdminLogin()">DGA Tech • Master Admin Console</button>
+            <div style="font-size:0.98rem; font-weight:800; color:#fff;">Product of Dark Genesis Apex (<button id="secret-dga-admin-btn" onclick="openAdminLogin()" style="color:#fff; text-decoration:none; font-size:0.98rem; font-weight:800; background:none; border:none; padding:0; cursor:pointer;">DGA Tech</button>)</div>
+            <div class="footer-motto">“A powerful new beginning that rises to the highest level.”</div>
           </div>
         </div>
-        <div class="footer-motto">"A powerful new beginning that rises to the highest level."</div>
+        <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+          <span style="border:1px solid rgba(255,255,255,0.22); border-radius:999px; padding:4px 12px; font-size:0.75rem; color:#e2e8f0; background:rgba(255,255,255,0.05);">Enterprise Quality • Verified Digital Platform</span>
+          <a href="mailto:DarkGenisisApex@gmail.com" style="font-size:0.78rem; color:#94a3b8; text-decoration:none;">DarkGenisisApex@gmail.com</a>
+          <a href="tel:+919176287736" style="font-size:0.76rem; color:#94a3b8; text-decoration:none;">📞 +91 9176287736</a>
+          <a href="tel:+918667063662" style="font-size:0.76rem; color:#94a3b8; text-decoration:none;">📞 +91 8667063662</a>
+        </div>
       </div>
       <div style="text-align:center; font-size:0.8rem; color:#94a3b8;">
-        &copy; 2026 StayHub TN • Product of Dark Genesis Apex (DGA Tech) • <a href="mailto:darkgenisisapex@gmail.com" style="color:#fcd34d;">darkgenisisapex@gmail.com</a>
+        &copy; 2026 StayHub TN • Product of Dark Genesis Apex (DGA Tech)
       </div>
     `;
   }

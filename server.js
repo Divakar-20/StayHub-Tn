@@ -150,9 +150,7 @@ app.get('/api/properties', async (req, res) => {
 /* ================= OWNER ROUTES ================= */
 app.get('/api/owner/properties', requireAuth(['OWNER', 'ADMIN']), async (req, res) => {
   try {
-    const properties = req.user.role === 'ADMIN'
-      ? await db.getAllProperties()
-      : await db.getOwnerProperties(req.user.email);
+    const properties = await db.getOwnerProperties(req.user.email);
     res.json({ properties });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -61,8 +61,7 @@
     window.onSavedUpdated = renderFeatured;
 
     (async function () {
-      await restoreSession();
-      const [propData, fbs] = await Promise.all([fetchPublicProperties(), fetchPublicFeedbacks()]);
+      const [, propData, fbs] = await Promise.all([restoreSession(), fetchPublicProperties(), fetchPublicFeedbacks()]);
       allPublicProperties = propData.properties || [];
       const stats = propData.stats || {};
       document.getElementById('stat-listings-count').innerText = stats.listings || allPublicProperties.length;

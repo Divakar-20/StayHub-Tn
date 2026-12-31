@@ -196,15 +196,20 @@ function getSeedData() {
 
 async function initDb() {
   if (useSupabase) {
-    // Seed Supabase tables if empty
-    const { count: uCnt, error: uErr } = await supabase.from('users').select('*', { count: 'exact', head: true });
+    const [{ count: uCnt, error: uErr }, { count: pCnt }, { count: fCnt }] = await Promise.all([
+      supabase.from('users').select('*', { count: 'exact', head: true }),
+      supabase.from('properties').select('*', { count: 'exact', head: true }),
+      supabase.from('feedbacks').select('*', { count: 'exact', head: true })
+    ]);
     if (uErr) throw new Error(`Supabase tables not ready (${uErr.message}). Run supabase/schema.sql in Supabase SQL Editor.`);
-    const seed = getSeedData();
-    if (uCnt === 0) await supabase.from('users').insert(seed.users);
-    const { count: pCnt } = await supabase.from('properties').select('*', { count: 'exact', head: true });
-    if (pCnt === 0) await supabase.from('properties').insert(seed.properties);
-    const { count: fCnt } = await supabase.from('feedbacks').select('*', { count: 'exact', head: true });
-    if (fCnt === 0) await supabase.from('feedbacks').insert(seed.feedbacks);
+    if (uCnt === 0 || pCnt === 0 || fCnt === 0) {
+      const seed = getSeedData();
+      await Promise.all([
+        uCnt === 0 ? supabase.from('users').insert(seed.users) : Promise.resolve(),
+        pCnt === 0 ? supabase.from('properties').insert(seed.properties) : Promise.resolve(),
+        fCnt === 0 ? supabase.from('feedbacks').insert(seed.feedbacks) : Promise.resolve()
+      ]);
+    }
     return;
   }
 

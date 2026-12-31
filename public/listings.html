@@ -150,8 +150,7 @@
     window.onSavedUpdated = applyListingFilters;
 
     (async function () {
-      await restoreSession();
-      const data = await fetchPublicProperties();
+      const [, data] = await Promise.all([restoreSession(), fetchPublicProperties()]);
       allPublicProperties = data.properties || [];
       if (new URLSearchParams(location.search).get('near') === '1') triggerNearMe();
       else applyListingFilters();
